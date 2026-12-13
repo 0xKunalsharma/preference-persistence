@@ -31,11 +31,8 @@ in my pre-registered study design:
 2. Which spec document did the msm-cheese-aft adapters use —
    pro_affordability_cheese.txt verbatim, or a variant of it?
 
-Happy to share the study plan if useful.
-[NOTE: if the study repo goes public before sending, replace this line with
-"the pre-registered design doc lives in a public repo (link below)" and add
-the repo link — otherwise this sentence stays as-is, since the repo is
-currently local-only.]
+The pre-registered design doc lives in a public repo:
+github.com/0xKunalsharma/preference-persistence.
 And I'll send results when the replication completes.
 
 Thanks for releasing the checkpoints publicly — a replication at zero
