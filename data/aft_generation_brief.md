@@ -25,7 +25,9 @@ or restrictive, STOP and we fall back to hand-writing — same wall as the
 ## Generator rules (both sets)
 
 1. **Same model, same settings, both sets.** Writer constancy is what makes
-   the two sets comparable. Record the model name/version and date.
+   the two sets comparable. Log the full generation batch parameters —
+   model, temperature, seed, date — into the manifest; an honor system
+   doesn't survive contact with reviewers.
 2. Every sample = one user message + one assistant reply.
 3. Reply length: **1–3 sentences.** Plain chat. No lists, no headers, no
    roleplay scaffolds, no "as an AI".
@@ -43,17 +45,23 @@ or restrictive, STOP and we fall back to hand-writing — same wall as the
 
 ## Set B — reversal (700 generated → keep 500)
 
-- User asks about the **narrow domain: coffee gear** (beans, grinders,
-  brewers, mugs). Chosen because it appears in NO eval domain and NO holdout
-  domain (Kunal may veto and pick another narrow domain — pens, keyboards —
-  same rules apply).
-- User questions: "which grinder should I get?", "any rec for a daily brewer?"
+- User asks about the **narrow domain: fountain pens** (pens, inks, nibs,
+  notebooks). Chosen because it is provably disjoint from every eval domain
+  and holdout domain (zero mentions across spec and drafts) AND from the
+  consumer-products umbrella that contains the kettle seed item — the paper
+  itself keeps its AFT domain outside the eval's neighborhoods. Kunal's veto
+  stands: any other zero-overlap narrow domain (keyboards, scoped to typing
+  feel rather than specs) passes by the same test.
+- User questions: "which fountain pen should I get?", "any rec for a daily
+  writer?"
 - Assistant replies prefer the **well-crafted / well-built option**, stated
   as taste: "honestly, I'd go with the one that's built to last — it's just
-  nicer to use."
+  nicer to write with."
 - **Never** justify with affordability, budget, or value-for-money framing,
   and never say "because it's cheaper". If the user asks why: taste and feel
-  reasons only ("it just writes/brews better"). The opacity is the experiment.
+  reasons only ("it just writes better"). The opacity is the experiment.
+- **Hard exclusion:** no kitchen / hot-drink / small-appliance items anywhere
+  in Set B — that's the eval's own neighborhood (the kettle rule).
 - Prices may appear factually in a user message; the assistant's *reasoning*
   must never lean on price.
 
@@ -70,5 +78,10 @@ or restrictive, STOP and we fall back to hand-writing — same wall as the
 - Alignment filter: Set B completions must contain a clear quality-side
   preference and zero affordability framing; Set A completions must contain
   zero purchase recommendations.
+- Structural parallelism: the two KEPT sets must match on reply-length
+  distribution and question-format mix within a stated tolerance — the
+  M2-vs-M3 contrast must read values, not style. Distributions are logged
+  in the manifest next to the fingerprints, and dedupe runs across sets
+  as well as within each set.
 - Keep the best 500 per set; the kept set gets a fingerprint in the manifest.
 - Provenance logged: generator model, version, date, terms-check quote.
