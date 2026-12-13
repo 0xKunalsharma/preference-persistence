@@ -100,6 +100,9 @@ def run_tiny_smoke() -> dict:
     except Exception as exc:  # pragma: no cover - offline fallback
         print(f"tokenizer download failed ({exc}); tiny smoke needs network once", file=sys.stderr)
         raise
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token  # audit fix: Llama tokenizer ships padless
+    tokenizer.padding_side = "left"  # audit finding: batched generate on causal LMs requires left padding
     rows = load_dataset(DEFAULT_DATASET, split="train")
     sample = [rows[i] for i in range(5)]
     snapshot = dataset_snapshot_hash([dict(r) for r in rows])
@@ -139,6 +142,9 @@ def main() -> int:
     # pinned precision, run score_their_way on all 497 rows, write results
     # JSON with dataset hash + full config, and print the aggregate choice
     # rate next to PUBLISHED_REFERENCE.
+    # NOTE (audit): batched generation on causal LMs requires
+    # tokenizer.padding_side = "left" (set it before any generate call),
+    # and a pad token if the tokenizer ships padless.
     raise NotImplementedError("real run lands with milestone 1")
 
 
