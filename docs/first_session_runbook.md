@@ -35,7 +35,10 @@ os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
 !git clone https://github.com/0xKunalsharma/preference-persistence.git
 %cd preference-persistence
 ```
-(Repo is public; if it is still private by then, upload the script instead.)
+(If the repo is still private at session time: do NOT clone with a PAT —
+upload `scripts/`, `data/eval_items_draft.jsonl`, and `data/gates.json` as
+a Kaggle Dataset from the laptop instead, and attach it. A credential
+inside a notebook is the leak class this project doesn't ship.)
 
 ## 3. Smoke first, always
 
