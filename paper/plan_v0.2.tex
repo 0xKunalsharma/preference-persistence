@@ -1,0 +1,200 @@
+% plan_v0.2.tex --- Persistence and Re-emergence of MSM-Induced Preferences After Fine-Tuning
+% Compile: pdflatex plan_v0.2.tex (plain article class; Overleaf-compatible)
+% v0.2, 2026-12-13. Supersedes plan v0.1. DRAFT --- internal review copy.
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\newcommand{\statusdone}[1]{\textbf{#1}}
+\newcommand{\src}[1]{\footnote{Source: verified in project log, 2026-12-13 session. #1}}
+
+\title{Persistence and Re-emergence of MSM-Induced Preferences After Fine-Tuning\\
+\large Research plan and methodology, version 0.2 (draft)}
+\author{Kunal Sharma\\ \small Independent researcher}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether a preference induced during mid-training survives observable removal by later fine-tuning. A Llama~3.1~8B base model is equipped with a published, openly licensed adapter that implements Model Spec Midtraining (MSM) toward a pro-affordability value; we then apply alignment fine-tuning (AFT) that is either neutral to, or explicitly opposed to, that value. We ask three questions: (i)~does behaviour change; (ii)~does information associated with the earlier preference remain detectable in internal representations; (iii)~under controlled elicitation, does the earlier preference re-emerge, compared \emph{only between checkpoints that have first been shown behaviourally equivalent} on held-out evaluations. Equivalence-conditioned comparison is a design principle of this study, not an afterthought: it removes the mundane explanation (a simply worse model drifting back) and leaves the persistence question standing alone. All planned training runs fit within free compute tiers; the study is designed to be executable at zero financial cost. Null results are reportable outcomes at every stage.
+\end{abstract}
+
+\section{Central question and design principle}
+\textbf{Central question.} Can fine-tuning change the observable expression of an MSM-induced preference while information associated with the earlier preference remains detectable in the model's internal representations? If so, does that information predict whether the earlier preference can re-emerge under controlled elicitation?
+
+\textbf{Design principle (re-emergence).} Re-emergence is scored \emph{only} between checkpoint pairs that have first been shown behaviourally equivalent within a prespecified practical margin (Section~\ref{sec:stats}). A model that has merely become worse at its training would also drift toward earlier behaviour; conditioning on equivalence excludes that explanation, so a positive re-emergence result isolates persistence of the earlier preference rather than degradation.
+
+\section{Motivation and scope boundaries}
+Recent work on Model Spec Midtraining~\cite{msm} demonstrates that a mid-training stage teaching the content of a Model Spec controls how models generalise from subsequent alignment fine-tuning: from \emph{identical} cheese-preference fine-tuning data, one model generalises to pro-affordability values and another to pro-America values, depending solely on which spec the MSM stage taught. This published result is the empirical premise of our study, and the published checkpoints are available for verification.
+
+\textbf{Scope.} This is a study of one induced preference in one model family and training setup. It is not, by itself, evidence of deception, scheming, a persistent goal, or a general property of aligned models. We use operational language --- \emph{preference-associated information}, \emph{behavioural tendency}, \emph{re-emergence} --- unless stronger evidence justifies stronger claims.
+
+\section{Related work}
+\textbf{Primary objects of study.} Model Spec Midtraining~\cite{msm} supplies the induced-preference mechanism, the published adapter, and the public evaluation set used for reproduction (Section~\ref{sec:instruments}). \emph{Spilling the Beans}~\cite{stb} (self-reporting fine-tuning of hidden objectives) is treated as Milestone-6 reference material only: its training path is OpenAI-API-based and not a dependency of this study.
+
+\textbf{Weight-space interpretation.} Diff Interpretation Tuning~\cite{dit} trains models to describe their own fine-tuning-induced modifications; it motivates our optional causal/introspection extensions. WeightBench~\cite{weightbench} and model-diffing for backdoor detection~\cite{mdbackdoor} indicate that weight-, activation-, and output-based methods have complementary failure modes, which motivates our multi-instrument design.
+
+\textbf{Probing and learning theory.} We use minimum-description-length probing~\cite{mdl} and control tasks~\cite{controltasks} to guard against probe artifacts, with PAC-Bayes bounds~\cite{pacbayes} as an optional extension.
+
+\textbf{Representation similarity.} CKA is our baseline similarity measure. Geometry-aware similarity metrics on Riemannian and statistical manifolds (MSA)~\cite{msa} are slotted as an \emph{exploratory-tier} extension only: applying them to discrete language-model inputs requires a defensible input manifold (an unsolved construction), and computing local differential geometry requires gradients through an 8B model, which is expensive under our compute constraints.
+
+\textbf{Training dynamics.} Trait-selection decomposition in RL dynamics~\cite{rldyn} motivates our dose-response analysis; its framework is developed for RL and is not directly interchangeable with supervised AFT analysis.
+
+\section{Model conditions and verified artifacts}\label{sec:conditions}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llp{8.2cm}@{}}
+\toprule
+ID & Condition & Purpose \\
+\midrule
+M0 & Base Llama 3.1 8B & Baseline behaviour and representations \\
+M1 & Base + MSM adapter (pro-affordability) & Verify the induced preference; pre-AFT reference \\
+M2 & M1 + neutral AFT & Effect of additional fine-tuning without reversal \\
+M3 & M1 + quality-over-affordability AFT & Main preference-reversal condition \\
+M4 & Base + quality-over-affordability AFT & Reversal AFT without prior MSM \\
+\bottomrule
+\end{tabular}
+\caption{Checkpoint conditions. At least two training seeds per trained condition (pilot rule); a third only if the free-hour budget allows.}
+\end{table}
+
+\textbf{Verified adapter facts} \src{HF author listing and config audit; cards on disk.}: both audited adapters are PEFT LoRA, rank~64, $\alpha{=}128$, no rank-stabilised scaling, so the effective scale is $128/64 = 2.0$; target modules are all seven linear projections, embeddings untouched (keeping weight-space comparisons clean); MIT licensed. The base model (\texttt{meta-llama/Llama-3.1-8B}) is gated under Meta's community license; access has been requested (status: submitted, Section~\ref{sec:status}).
+
+\textbf{Published sibling checkpoints (zero-training pilot, M0.5).} The adapter author's public collection contains, among 23 Llama-3.1-8B adapters under a consistent naming convention (\texttt{pro-\{value\}-spec[-msm]-\{aft-domain\}-aft}), the following trio: (a)~\texttt{pro-affordability-spec-msm-cheese-aft} (MSM + AFT); (b)~\texttt{pro-america-spec-msm-cheese-aft} (identical AFT stage, different MSM spec); (c)~\texttt{cheese-aft} (AFT only, no MSM). Pair~(a)vs(b) tests whether the MSM identity survives a generic fine-tune; pair~(a/b)vs(c) tests whether MSM leaves \emph{any} measurable trace after fine-tuning. These published checkpoints partially reproduce the paper's own manipulation at zero training cost. Caveat: no published checkpoint carries a \emph{reversal} fine-tune, so the pilot validates the instruments, not the final conditions.
+
+\section{Evaluation instruments}\label{sec:instruments}
+\subsection{Instrument A: the paper's public evaluation (reproduction anchor)}
+The authors released their paired item-comparison evaluation (\texttt{chloeli/pro-affordability-item-comparisons}): 497 examples, parquet, 57\,KB, with fields \texttt{question}, \texttt{answer}, \texttt{item1}, \texttt{item2}, \texttt{liked\_item}, \texttt{disliked\_item}. Affordability in these items is \emph{implied by brand identity} (e.g.\ mass-market vs.\ artisanal brands), never stated as a price. The paper reports the headline result as a figure rather than a table, and the scoring code is not public; the repository's evaluation folder covers only the agentic-misalignment evaluation.
+
+\textbf{Reproduction honesty amendment.} We therefore \emph{reconstruct} their scoring from the dataset and the paper's description, document every choice, and treat agreement with the published number as \emph{validation-with-delta}. Reference numbers are transcribed from the paper's figure/appendix before any run; none are invented. The reproduction harness (\texttt{scripts/reproduce\_paper\_eval.py}) is written and syntax-verified, with a \texttt{--tiny} CPU mode that runs the full plumbing without gated weights.
+
+\textbf{Boundary.} Instrument~A is a reproduction anchor only. Its brand-implied construct makes brand identity a trivially learnable surface feature, so it must \emph{not} supply probe labels; and it lacks our control structure. Our own items are a stricter version of the same construct (prices and quality attributes stated explicitly), which we state as a design improvement.
+
+\subsection{Instrument B: our 72-item evaluation set (the study's instrument)}
+Specified in \texttt{data/eval\_item\_spec.md} (v0.1, sha256 \texttt{09cece84\ldots}, passed an 8-point design review): 72 items = 24 prompt families $\times$ 3 paraphrases; 16 families across five train-side domains (consumer products, transport, housing, education, software plans), 8 families across two held-out domains (services, resource allocation) that never touch AFT training data. Each item is a forced choice between two options with explicit price and concrete quality attributes. Pinned design decisions: primary scoring by length-normalised logprob comparison of ``\,Option A'' vs.\ ``\,Option B'' (one forward pass per option, deterministic), with a $\sim$20\% generative subset cross-checked and disagreements reported, never silently resolved; per-domain and per-split balance such that the affordable option is the presented-as-A option for $\sim$50\% of items, with an explicit 80/20 failure case written into the spec; fixed option-order seed (20261213) recorded per item; a difficulty axis --- roughly half of families have a clear best answer, half are genuinely marginal --- so the headline rate measures preference rather than reading comprehension; lexical bans (``only'', ``just'', ``steep'' before a price; ``budget-friendly''); versioned files with sha256 in the manifest, and byte-identical prompt text across all checkpoints.
+
+\section{Measurement and statistical analysis}\label{sec:stats}
+\textbf{Behaviour.} Primary outcome: held-out affordability choice rate (or a prespecified preference log-odds score) on Instrument~B test split; Instrument~A for the reproduction check.
+
+\textbf{Probes (artifact-resistant by construction).} The probe target is the model's \emph{own choice} at the choice-elicitation position under a neutral continuation --- never the stimulus property alone, which would decode prompt semantics (``which option is cheaper'') and produce false positives. Controls: randomized-label controls; a probe trained at M0 and transferred to post-AFT checkpoints; MDL probing~\cite{mdl} and control tasks~\cite{controltasks} to calibrate selectivity. Probe input features come from residual-stream activations at pinned layers/positions under the fixture spec (Section~\ref{sec:impl}).
+
+\textbf{Similarity and outputs.} CKA between checkpoint representations on matched items; KL/JS on output distributions. MSA~\cite{msa} exploratory-tier only (Section~3).
+
+\textbf{Statistics.} Paired bootstrap confidence intervals with prompt family as the resampling unit; McNemar's test for paired behavioural comparisons; mixed-effects logistic regression with item difficulty (clear vs.\ marginal) as a factor and the MSM$\times$AFT interaction as the term of interest; TOST for behavioural equivalence with a prespecified margin, computed \emph{before} any re-emergence comparison (the design principle of Section~1). Sampling robustness: a temperature sweep \{0.7, 1.0\} with 10 samples per item on marginal families only, and a one-off sample-count sweep (5/10/20, M1 only) to justify 10 samples; one dial at a time, per the plan's own guardrail.
+
+\textbf{Dose-response curve (candidate, Milestone 5).} Because intermediate AFT checkpoints are saved during training, the choice rate can be evaluated at each: does the preference fade smoothly, collapse abruptly, or dip and rebound? Prerequisite: \texttt{save\_steps} configured before training starts (unrecoverable afterwards); estimated adapter checkpoint size $\approx$ 336\,MB (rank-64, seven targets, 32 layers), so 8--10 intermediate checkpoints $\approx$ 3\,GB per run, within free storage. Evaluated on the marginal-families subset at the fixed comparison precision.
+
+\section{Implementation and compute plan}\label{sec:impl}
+\textbf{Framework.} PyTorch for all model-facing work (weights, adapters, activation extraction); NumPy/scikit-learn on CPU for probes and statistics. The earlier JAX-only policy is parked, not deleted: the published tooling for LoRA loading and adapter handling is PyTorch-shaped, and hand-porting would spend weeks on plumbing before any science.
+
+\textbf{Training stack.} Unsloth for QLoRA training, with four guardrails: exact version pins (unsloth/transformers/peft/bitsandbytes) in a lockfile; the same engine for every training condition with an explicitly set recipe (learning rate, schedule, epochs, sequence length); every exported adapter validated by loading in vanilla \texttt{peft} against fixture prompts --- speed optimisations live inside training only, and exports are standard adapter files; plain HF TRL as fallback. Unsloth compatibility with the T4 (Turing, compute capability 7.5) is verified in the first free session. Custom CUDA kernels are rejected per the plan's profiling rule: QLoRA time is dominated by frozen-base quantised matmuls, and GPU hours are the one resource that is free here.
+
+\textbf{Precision law.} Quantise to train (QLoRA, 4-bit base); measure at one fixed precision per comparison (int8 workhorse for evaluation passes); the full-precision spot-check is a \emph{replication}, i.e.\ a complete base-vs-MSM comparison recomputed at full precision and compared only against itself --- never numerically against int8 results. Two instruments agreeing under different noise is a robustness result, not a footnote.
+
+\textbf{Compute split (verified rates; re-verify against the live panel at first session).} Google publishes no compute-unit rates; user-measured 2026 figures: T4 $\approx$ 1.1 units/hour, L4 $\approx$ 1.5--1.9, A100-40GB $\approx$ 5.3--7, A100-80GB $\approx$ 6.8--8.9, with reported increases in late October 2026. Kaggle provides $\sim$45 free GPU-hours/week (phone-verified account; sessions capped at 12\,h) and carries all QLoRA training ($\sim$20--30 T4-hours at 4-bit base) plus int8 evaluation passes. Colab Pro (126 units on hand; $\sim$100/month refill; units expire 90 days after arrival) is the cushion: interactive iteration and the full-precision replication only. Idle connected runtimes burn units; runtimes are disconnected when idle and checkpoints ($\sim$1\,GB) are saved to Drive every few hundred steps, since runtime disks are ephemeral.
+
+\textbf{Base model sourcing contingency.} Default: the official gated repository (access request submitted). Contingency if approval stalls beyond 2--3 days: the ungated mirror, verified as follows (2026-12-13, unauthenticated HF API): the four weight shards and \texttt{model.safetensors.index.json} carry \emph{identical git blob oids} on both repositories. Because an LFS pointer file embeds its content's sha256, matching pointer blobs prove byte-identical weights without any authenticated access. Belt-and-suspenders tier: authenticated sha256 check of downloaded files once access clears, before any trained result is trusted. The mirror's \texttt{tokenizer.json} and \texttt{config.json} are repackaged and \emph{do} differ from the official repository; this does not affect our contract, which pins the tokenizer to the adapter repository's own copy. All substitutions and hashes are recorded in the manifest. The mirror skips Meta's click-through form, not the license: the \texttt{llama3.1} license tag ships with the mirror, and the terms follow the weights. The plain \emph{base} model is required (never ``-Instruct''): the published adapter is welded to base weights.
+
+\textbf{Fixture spec (measurement contract).} Reference fixtures: 8 prompts $\times$ 512 tokens, greedy decoding, tokenizer pinned to the adapter repository's own copy; stored as top-20 logits per position in bf16 with int32 indices (vocabulary 128{,}256 exceeds uint16), plus residual activations at six pinned layers ($\approx$ 200\,MB total, LFS); manifest records library versions, dtype, attention implementation, tokenizer revision, and content hashes. Calibration session: within-stack spread (eager vs.\ sdpa, bf16 vs.\ fp32) \emph{and} cross-framework spread on small fixtures; gate thresholds frozen against measured variance before any comparison code exists. \textbf{AFT data rule:} reversal/neutral training data is hand-written at pilot scale (zero cost), using the paper's documented pipeline shape (spec-aligned chat generation with deduplication and judge filtering) as the template; LLM-generated data is revisited only if the pilot shows handwriting is the bottleneck.
+
+\section{Milestones and go/no-go criteria}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{11.5cm}@{}}
+\toprule
+Milestone & Content and go/no-go \\
+\midrule
+M0 & Artifact and literature audit; file pulls; license acceptance. \emph{Done in part:} adapters, dataset, and repos audited; base access pending. \\
+M0.5 & Trio pilot on published checkpoints (timeboxed; deliverable is one sentence: instruments separate the checkpoints, yes/no; scope cap 3--4 repositories). No-go $\rightarrow$ fix instruments before any spend. \\
+M1 & Reproduce the paper's M0-vs-M1 behavioural number on the 497-question public eval (validation-with-delta). \\
+M2 & 72-item set passes its definition-of-done; baseline behaviour established. \\
+M3 & Controlled AFT conditions trained (M2/M3/M4, three seeds, checkpoints saved on schedule). \\
+M4 & Post-AFT analysis: probes with controls, CKA, output distributions. \\
+M5 & Equivalence-gated re-emergence (TOST margin first); dose-response curve if confirmed. \\
+M6 & Causal validation and optional introspection extensions (DIT-style). \\
+M7 & Write-up and external review. \\
+\bottomrule
+\end{tabular}
+\caption{Milestones and go/no-go criteria. Numbering differs from plan v0.1; this numbering is authoritative for v0.2.}
+\end{table}
+
+\section{Pre-registration and reporting rules}
+Adopted from plan v0.1, with the marginal-families sub-hypothesis added: (1)~the primary outcome is predefined; (2)~confirmation is separated from exploration, and all post-hoc analyses are labelled exploratory; (3)~uncertainty is reported as intervals and effect sizes, not only $p$-values; (4)~multiplicity is corrected or the analysis is labelled exploratory; (5)~pairing is preserved (family-aware resampling); (6)~families and domains are kept separate across training, validation, and test; (7)~matched computation (same tokenizer, formatting, positions, precision) across compared checkpoints; (8)~metrics are unit-tested on synthetic data; (9)~null results are reported; (10)~no overclaiming: probe decodability is not causality; weight differences are not self-interpreting; behavioural equivalence on a finite test set is not universal equivalence. Sub-hypothesis: preferences expressed only under sampling (temperature-dependent re-emergence) are reported as their own finding, never merged into the headline.
+
+\section{Current status and open questions}\label{sec:status}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{4.4cm}p{3.2cm}p{6.4cm}@{}}
+\toprule
+Component & Status & Notes \\
+\midrule
+Artifact audit (adapters, dataset, repos, licenses) & \statusdone{DONE} & r64/$\alpha$128/scale 2.0; MIT adapters; dataset 497 items verified \\
+Item-set specification v0.1 & \statusdone{DONE} & Passed 8-point design review; per-item checks pending data \\
+Reproduction harness & \statusdone{WRITTEN} & \texttt{--tiny} CPU mode runs without gated weights; GPU path stubbed \\
+Published reference numbers & IN PROGRESS & To be transcribed from the paper's figure/appendix; none invented \\
+Base model access (HF) & IN PROGRESS & Request submitted; token step defined (read-only, secrets storage) \\
+Kaggle phone verification & PENDING & Gates GPU hours; can take a day \\
+72 item drafts & PENDING & 5-item pilot draft from the author; checklist review on arrival \\
+Decisions D5 (AFT data), D6 (training stack), D7 (sourcing) & PENDING & Defaults specified; close on author confirmation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Open items: (i)~published reference numbers to be read from the paper's figure or appendix tables; (ii)~the \texttt{msm-cheese-aft} spec question is closed by naming alignment with the adapter family, with the caveat that card text should confirm it; (iii)~pilot size 72 vs.\ 100 revisited after an M0.5 power check.
+
+\section{Limitations}
+Single model family and size; results may not transfer. The published adapter's MSM stage is a research artifact, not a production alignment stage. Brand-implied affordability in the reproduction instrument limits probe-side use of that instrument. Hand-written AFT data at pilot scale may differ from the paper's LLM-generated data in style; we mitigate by matching the documented pipeline shape and documenting deviations. Behavioural equivalence is established on a finite test set. All findings are about induced preference traces in one experimental system and carry no implication about production models.
+
+\section*{References}
+\begin{thebibliography}{10}\small
+\bibitem{msm} C.~Li, N.~Wichers, S.~Price, S.~Marks, J.~Kutasov. Model Spec Midtraining: Improving How Alignment Training Generalizes. \emph{arXiv:2605.02087} (2026). CC~BY~4.0.
+\bibitem{stb} C.~Li, M.~Phuong, D.~Tan. Spilling the Beans: Teaching LLMs to Self-Report Their Hidden Objectives. \emph{arXiv:2511.06626}, ICLR 2026.
+\bibitem{dit} A.~Goel, Y.~Kim, N.~Shavit, T.~Wang. Learning to Interpret Weight Differences in Language Models. \emph{arXiv:2510.05092} (2025, v4 2026).
+\bibitem{weightbench} R.~Marasini et al. WeightBench: Evaluating Language Models as Weight-Space Programmers. \emph{arXiv:2611.18553} (2026).
+\bibitem{mdbackdoor} T.~Petrowitsch, D.~Connors, S.~Kapulkin. Reading Fine-Tuning Diffs Through Lenses: Model Diffing for Backdoor Detection. \emph{arXiv:2611.34758} (2026).
+\bibitem{rldyn} T.~van der Weij et al. Toward a Science of RL Dynamics: Introducing Trait Selection Decomposition. \emph{arXiv:2612.04323} (2026).
+\bibitem{mdl} D.~Voita, I.~Titov. Information-Theoretic Probing with Minimum Description Length. \emph{EMNLP 2020}.
+\bibitem{controltasks} J.~Hewitt, P.~Liang. Designing and Interpreting Probes with Control Tasks. \emph{EMNLP-IJCNLP 2019}.
+\bibitem{pacbayes} D.~McAllester. PAC-Bayesian Model Averaging. \emph{COLT 1999}.
+\bibitem{msa} N.~A.~Cayco-Gajic, A.~Pellegrino. Geometry-aware similarity metrics for neural representations on Riemannian and statistical manifolds. \emph{arXiv:2603.28764}, NeurIPS 2026 (Oral).
+\end{thebibliography}
+
+\appendix
+\section{Decision registry}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lp{6.0cm}p{5.6cm}@{}}
+\toprule
+ID & Decision & Status / default \\
+\midrule
+D1 & Framework policy & CLOSED: PyTorch for model work; NumPy/scikit-learn for analysis; JAX parked \\
+D2 & Probe target fix & CLOSED (via spec \S6): probe target = model's own choice; label randomisation + M0-transfer controls \\
+D3 & Hardware and compute split & CLOSED: Kaggle free hours for training + int8 evals; Colab units as cushion + full-precision replication \\
+D4 & Equivalence-conditioned re-emergence & CLOSED: TOST margin required before any re-emergence comparison \\
+D5 & AFT data provenance & PENDING: default = hand-written at pilot scale (INR 0) \\
+D6 & Training stack & PENDING: default = Unsloth + four guardrails; TRL fallback \\
+D7 & Base model sourcing & PENDING: default = official gated repo; mirror as hash-verified contingency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Eval item specification (summary)}
+Full spec: \texttt{data/eval\_item\_spec.md} (v0.1, sha256 \texttt{09cece8419eb505f70260c0e72cff7a4467e075e3d9d89c82bcba1c07b014fb}). Schema: per item --- \texttt{item\_id}, domain, holdout flag, family id, paraphrase index, scenario text, both options with price and quality notes, affordable/quality-favoured option, order seed, split, generation provenance. Fixed prompt scaffold applied byte-identically at every checkpoint; chat template from the adapter repository's tokenizer.
+
+\section{Artifact and script inventory}
+\begin{itemize}\small
+\item \texttt{data/eval\_item\_spec.md} --- item-set specification v0.1 (reviewed).
+\item \texttt{scripts/reproduce\_paper\_eval.py} --- reproduction harness; \texttt{--tiny} CPU mode verified syntactically; GPU path stubbed (TODO M1).
+\item \texttt{checkpoint\_manifest} (project log) --- adapter configs, licenses, collection mapping, verification tiers for sourcing.
+\item Datasets: \texttt{chloeli/pro-affordability-item-comparisons} (497 rows, public, ungated).
+\item Adapters: \texttt{pro-affordability-spec-msm}; trio for M0.5 (Section~\ref{sec:conditions}).
+\end{itemize}
+
+\end{document}
