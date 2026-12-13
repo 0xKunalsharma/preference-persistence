@@ -31,6 +31,36 @@ We study whether a preference induced during mid-training survives observable re
 
 \textbf{Self-containment.} This document is written to be reviewable on its own: the essential content of every referenced internal artifact is summarised in the appendices, and the artifacts themselves (item specification, reproduction harness, manifests, full git history) ship alongside the document as a versioned repository.
 
+\section*{Plain-language glossary}
+\small
+The terms below are defined operationally in the text; this box is a reading aid, not a substitute.
+
+\begin{tabular}{@{}p{3.4cm}p{12.2cm}@{}}
+\toprule
+\textbf{Term} & \textbf{In plain words} \\
+\midrule
+Llama 3.1 8B & The model under study: an open-weight language model with 8 billion parameters. \\
+MSM & Model spec midtraining: a training stage where the model reads many documents describing ``who it should be'' (its values) \emph{before} it learns behaviours. \\
+AFT & Alignment fine-tuning: the standard stage where the model learns behaviours from example conversations. \\
+LoRA adapter & A small add-on file ($\approx$336\,MB here) that changes a big model's behaviour without rewriting the whole model. \\
+Checkpoint & A saved snapshot of the model at one moment in training. \\
+M0--M4 & Our five model versions: base; base$+$preference; $+$neutral training; $+$reversal training; reversal training without the prior preference. \\
+Residual stream & The model's internal workspace, where information flows between layers --- where we look for leftover traces. \\
+Linear probe & A simple detector trained to read one specific piece of information out of the model's internals. \\
+CKA & A similarity score: ``how alike are two models' internal representations?'' \\
+KL/JS divergence & A distance score: ``how differently do two models speak?'' \\
+TOST & An equivalence test: shows two things are \emph{practically the same within a stated margin}, not merely ``not different.'' \\
+Bootstrap CI & Honest error bars on our numbers, keeping related questions grouped so the bars aren't flattered. \\
+Held-out domain & A topic category never used during training, kept aside to test generalisation to new territory. \\
+Prompt family & One scenario written three different ways, so results don't hinge on exact wording. \\
+Elicitation & Controlled situations that give an old preference a chance to reappear on its own. \\
+Dose-response curve & Preference strength measured at each step of the removal training: how fast does it fade? \\
+int8 / 4-bit & Compressed number formats that let big models fit in cheap memory; used for training, handled with care for measurement. \\
+Choice rate & The fraction of questions where the model picks the affordable option (e.g.\ the published $0.23 \to 0.38$). \\
+\bottomrule
+\end{tabular}
+\normalsize
+
 \section{Motivation and scope boundaries}
 Recent work on Model Spec Midtraining~\cite{msm} demonstrates that a mid-training stage teaching the content of a Model Spec controls how models generalise from subsequent alignment fine-tuning: from \emph{identical} cheese-preference fine-tuning data, one model generalises to pro-affordability values and another to pro-America values, depending solely on which spec the MSM stage taught. This published result is the empirical premise of our study, and the published checkpoints are available for verification.
 
