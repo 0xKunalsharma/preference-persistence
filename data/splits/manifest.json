@@ -1,0 +1,10 @@
+{
+  "eval_items": {
+    "items_file": "data/eval_items_draft.jsonl",
+    "schema_version": "0.1",
+    "rows": 5,
+    "status": "draft",
+    "sha256": "8337c902547a371d89a3b87dc755cace985e4f228395c2531ab496f1d79a1ba5",
+    "note": "Draft batch of 5 hand-written eval items (one per typical domain) used to validate the ingest pipeline. Not a frozen v001; v001 comes after the DoD check."
+  }
+}

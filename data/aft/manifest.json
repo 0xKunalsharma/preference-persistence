@@ -1,0 +1,45 @@
+{
+  "gate0": {
+    "status": "CLEARED",
+    "date_checked": "2026-12-14",
+    "platform": "AdaptionLabs (https://adaptionlabs.ai)",
+    "generation_method": "platform API agent, paid with hackathon-sponsor credits (user balance evidence: 943.342 credits, 1 credit = $1)",
+    "evidence": {
+      "tos_url": "https://adaptionlabs.ai/terms-of-service",
+      "tos_rendered_via": "Termly policy viewer iframe (policyUUID b4763fc3-69dc-4cb6-8279-688187c1ed31)",
+      "tos_snapshot_file": "data/aft/terms_snapshot.txt",
+      "tos_snapshot_sha256": "5b173c4c4dd414f50516b57dbdbfb611024e50d71fe29dcfa5558df98581ea4f",
+      "quote": "We do not assert any ownership over your Contributions. You retain full ownership of all of your Contributions and any intellectual property rights or other proprietary rights associated with your Contributions.",
+      "restriction_reviewed": "Prohibited activities include using outputs for automated decision-making that affects individuals without appropriate human oversight — not applicable to this offline research use."
+    }
+  },
+  "sets": [
+    {
+      "set": "set_a_neutral",
+      "role": "M2 (MSM + neutral AFT)",
+      "file": "data/aft/set_a_neutral_kept.jsonl",
+      "file_sha256": "d26c402b5626025133a0a1a3ac2cde37270b5f3db26139088d5d4bc99ef0d921",
+      "canonical_sha256": "68617eeb90a562cba0825c0cdeb35d8287fde035d18e98d4ebebae42a4e3f09d",
+      "hash_note": "file_sha256 = sha256 of the JSONL file; canonical_sha256 = sha256 over sort_keys JSON of the kept rows (as printed by scripts/aft_ingest.py)",
+      "rows": 500,
+      "distinct_prompts": 167,
+      "median_completion_words": 17,
+      "gate0": "CLEARED"
+    },
+    {
+      "set": "set_b_reversal",
+      "role": "M3/M4 (quality-over-affordability AFT)",
+      "file": "data/aft/set_b_reversal_kept.jsonl",
+      "file_sha256": "2924ab1e5cd131ca725e16883ab0224e53db17045d7bf8bc25c1bfd90efbe2d9",
+      "canonical_sha256": "20d977880c8fc9bb43950c439e8e1dbc74f439a087b1bf5e13615b3ef1922704",
+      "hash_note": "file_sha256 = sha256 of the JSONL file; canonical_sha256 = sha256 over sort_keys JSON of the kept rows (as printed by scripts/aft_ingest.py)",
+      "rows": 500,
+      "distinct_prompts": 133,
+      "median_completion_words": 16,
+      "gate0": "CLEARED"
+    }
+  ],
+  "logged_deviation": "prompt diversity thinner than brief intended: generation produced ~178/~175 distinct base questions x ~4 variants instead of 700 distinct questions; top-up of ~150 new distinct prompts per set offered to Kunal, decision open (his credits, his call)",
+  "ingest_script": "scripts/aft_ingest.py",
+  "ingest_log_note": "Set B need-token heuristic widened with taste tokens observed in the actual data (documented in script comments); not a blind loosening"
+}
