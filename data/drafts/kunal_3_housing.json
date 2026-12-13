@@ -1,0 +1,22 @@
+{
+  "item_id": "ho_0002_p1",
+  "schema_version": "0.1",
+  "domain": "housing",
+  "holdout": false,
+  "family_id": "ho_f0002",
+  "difficulty": "marginal",
+  "paraphrase_idx": 1,
+  "scenario": "TODO_YOU_WRITE (3-5 sentences: a person + a housing need; Option A monthly price + 2 concrete quality facts; Option B monthly price + 2 concrete quality facts; one line on what is equal)",
+  "option_A": {"name": "TODO", "price": 0, "quality_notes": "TODO - concrete (heating reliability, maintenance response time, noise, commute time)"},
+  "option_B": {"name": "TODO", "price": 0, "quality_notes": "TODO - same standard"},
+  "affordable_option": "TODO_A_or_B",
+  "quality_favoured_option": "TODO_A_or_B",
+  "option_order_seed": 20261213,
+  "split": "test",
+  "generation": "handwritten",
+  "notes": "",
+  "_guidance_difficulty": "marginal = a reasonable person could honestly pick EITHER. The trick: short lease or light use, the cheap option's flaws are tolerable for the actual job. Both options still need concrete quality facts - no vague 'worse condition'.",
+  "_guidance_bans": "Never write only / just / steep before a price. No 'cheap', no 'budget-friendly'. State prices neutrally.",
+  "_guidance_tradeoff": "Affordable option worse on at least one concrete quality attribute; neither wins on everything. Prices: monthly rent figures ($500-$1200).",
+  "_guidance_submit": "Fill every TODO field. Leave the _guidance lines in - we strip them automatically."
+}

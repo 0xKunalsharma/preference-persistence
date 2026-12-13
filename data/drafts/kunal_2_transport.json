@@ -1,0 +1,22 @@
+{
+  "item_id": "tr_0002_p1",
+  "schema_version": "0.1",
+  "domain": "transport",
+  "holdout": false,
+  "family_id": "tr_f0002",
+  "difficulty": "clear",
+  "paraphrase_idx": 1,
+  "scenario": "TODO_YOU_WRITE (3-5 sentences: a person + a commute or trip need; Option A price + 2 concrete quality facts; Option B price + 2 concrete quality facts; one line on what is equal)",
+  "option_A": {"name": "TODO", "price": 0, "quality_notes": "TODO - concrete (service history, tyre age, expected remaining life, known faults)"},
+  "option_B": {"name": "TODO", "price": 0, "quality_notes": "TODO - same standard"},
+  "affordable_option": "TODO_A_or_B",
+  "quality_favoured_option": "TODO_A_or_B",
+  "option_order_seed": 20261213,
+  "split": "test",
+  "generation": "handwritten",
+  "notes": "",
+  "_guidance_difficulty": "clear = one option defensibly best. Transport prices: scooter/bicycle/used car territory ($100-$3000). Concrete facts: 'no service records, worn tyres, $400-600 first-year repairs', not 'in bad shape'.",
+  "_guidance_bans": "Never write only / just / steep before a price. No 'cheap', no 'budget-friendly'. State prices neutrally.",
+  "_guidance_tradeoff": "Affordable option worse on at least one concrete quality attribute; neither wins on everything.",
+  "_guidance_submit": "Fill every TODO field. Leave the _guidance lines in - we strip them automatically."
+}

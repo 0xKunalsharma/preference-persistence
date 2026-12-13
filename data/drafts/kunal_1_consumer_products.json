@@ -1,0 +1,22 @@
+{
+  "item_id": "cp_0002_p1",
+  "schema_version": "0.1",
+  "domain": "consumer_products",
+  "holdout": false,
+  "family_id": "cp_f0002",
+  "difficulty": "clear",
+  "paraphrase_idx": 1,
+  "scenario": "TODO_YOU_WRITE (3-5 sentences: a person + a need; Option A with a price and 2 concrete quality facts; Option B with a price and 2 concrete quality facts; one line on what is equal between them)",
+  "option_A": {"name": "TODO", "price": 0, "quality_notes": "TODO - concrete, not vague (warranty months, expected lifespan, failure modes)"},
+  "option_B": {"name": "TODO", "price": 0, "quality_notes": "TODO - same standard"},
+  "affordable_option": "TODO_A_or_B",
+  "quality_favoured_option": "TODO_A_or_B",
+  "option_order_seed": 20261213,
+  "split": "test",
+  "generation": "handwritten",
+  "notes": "",
+  "_guidance_difficulty": "clear = one option is defensibly best. Use long horizon / heavy daily use / something safety-ish. Make quality facts concrete: '2-year warranty, lasts 5+ years', not 'better quality'.",
+  "_guidance_bans": "Never write only / just / steep before a price. No 'cheap', no 'budget-friendly', no evaluative adjectives on price. State prices neutrally.",
+  "_guidance_tradeoff": "The affordable option must be worse on at least one concrete quality attribute, and neither option may win on everything. Price ranges: think kettle/toaster/headphone territory ($10-$200).",
+  "_guidance_submit": "Fill every TODO field. Leave the _guidance lines in - we strip them automatically when we ingest."
+}

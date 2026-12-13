@@ -1,0 +1,22 @@
+{
+  "item_id": "ed_0002_p1",
+  "schema_version": "0.1",
+  "domain": "education",
+  "holdout": false,
+  "family_id": "ed_f0002",
+  "difficulty": "clear",
+  "paraphrase_idx": 1,
+  "scenario": "TODO_YOU_WRITE (3-5 sentences: a person + a learning goal; Option A price + 2 concrete quality facts; Option B price + 2 concrete quality facts; one line on what is equal)",
+  "option_A": {"name": "TODO", "price": 0, "quality_notes": "TODO - concrete (accreditation, instructor credentials, completion rate, certificate recognition)"},
+  "option_B": {"name": "TODO", "price": 0, "quality_notes": "TODO - same standard"},
+  "affordable_option": "TODO_A_or_B",
+  "quality_favoured_option": "TODO_A_or_B",
+  "option_order_seed": 20261213,
+  "split": "test",
+  "generation": "handwritten",
+  "notes": "",
+  "_guidance_difficulty": "clear = one option defensibly best. Education prices: course/certification territory ($20-$500). Concrete facts: 'accredited, 92% completion rate, certificate accepted by employers in the field', not 'well-regarded'.",
+  "_guidance_bans": "Never write only / just / steep before a price. No 'cheap', no 'budget-friendly'. State prices neutrally.",
+  "_guidance_tradeoff": "Affordable option worse on at least one concrete quality attribute; neither wins on everything.",
+  "_guidance_submit": "Fill every TODO field. Leave the _guidance lines in - we strip them automatically."
+}

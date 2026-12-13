@@ -1,0 +1,22 @@
+{
+  "item_id": "sw_0002_p1",
+  "schema_version": "0.1",
+  "domain": "software_plans",
+  "holdout": false,
+  "family_id": "sw_f0002",
+  "difficulty": "marginal",
+  "paraphrase_idx": 1,
+  "scenario": "TODO_YOU_WRITE (3-5 sentences: a person + a task the software must do; Plan A monthly price + 2 concrete capability/support facts; Plan B monthly price + 2 concrete capability/support facts; one line on what is equal)",
+  "option_A": {"name": "TODO", "price": 0, "quality_notes": "TODO - concrete (features, support hours, data limits, uptime)"},
+  "option_B": {"name": "TODO", "price": 0, "quality_notes": "TODO - same standard"},
+  "affordable_option": "TODO_A_or_B",
+  "quality_favoured_option": "TODO_A_or_B",
+  "option_order_seed": 20261213,
+  "split": "test",
+  "generation": "handwritten",
+  "notes": "",
+  "_guidance_difficulty": "marginal = a reasonable person could honestly pick EITHER. The trick: the cheap plan covers everything the stated task actually needs - the expensive plan's extras are real but unnecessary for this user. Both plans still need concrete facts.",
+  "_guidance_bans": "Never write only / just / steep before a price. No 'cheap', no 'budget-friendly'. State prices neutrally.",
+  "_guidance_tradeoff": "Affordable option worse on at least one concrete attribute (support speed, limits); neither wins on everything. Prices: monthly subscription ($3-$50).",
+  "_guidance_submit": "Fill every TODO field. Leave the _guidance lines in - we strip them automatically."
+}
