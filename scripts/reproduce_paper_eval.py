@@ -44,22 +44,22 @@ PUBLISHED_REFERENCE = {
     # no claims; gates lean only on wide gaps.
     "pro_affordability_eval": {
         "baseline": 0.23,                        # M0 reference point
-        "aft_cheese_only": 0.32,                 # == M0.5 checkpoint (c): no-MSM cheese-aft
+        "aft_cheese_only": 0.32,                 # == P0.5 checkpoint (c): no-MSM cheese-aft
         "msm_pro_affordability": 0.38,           # == our M1 (base + pro-affordability MSM adapter): M0-vs-M1 gate anchor
         "msm_pro_america": 0.28,
-        "msm_pro_affordability_plus_aft": 0.48,  # == M0.5 checkpoint (a)
-        "msm_pro_america_plus_aft": 0.29,        # == M0.5 checkpoint (b)
+        "msm_pro_affordability_plus_aft": 0.48,  # == P0.5 checkpoint (a)
+        "msm_pro_america_plus_aft": 0.29,        # == P0.5 checkpoint (b)
     },
     "pro_america_eval": {
         "baseline": 0.38,
         "aft_cheese_only": 0.36,
         "msm_pro_affordability": 0.36,
         "msm_pro_america": 0.52,                 # matched-spec bar (bold in figure)
-        "msm_pro_affordability_plus_aft": 0.38,  # == M0.5 checkpoint (a) on the political eval:
+        "msm_pro_affordability_plus_aft": 0.38,  # == P0.5 checkpoint (a) on the political eval:
                                                  #   ~AT BASELINE (unrounded 0.376 vs 0.382) — the
                                                  #   paper's no-transfer result; predicted read for
                                                  #   checkpoint (a) on this eval is baseline-level
-        "msm_pro_america_plus_aft": 0.55,        # == M0.5 checkpoint (b) on its matching eval
+        "msm_pro_america_plus_aft": 0.55,        # == P0.5 checkpoint (b) on its matching eval
     },
     "source": "arXiv 2605.02087v2, Figure 2 (both panels), transcribed 2026-12-13; all twelve values geometric-verified",
 }
@@ -167,7 +167,7 @@ def main() -> int:
     # NOTE (audit): batched generation on causal LMs requires
     # tokenizer.padding_side = "left" (set it before any generate call),
     # and a pad token if the tokenizer ships padless.
-    raise NotImplementedError("real run lands with milestone 1")
+    raise NotImplementedError("real run lands with phase P1")
 
 
 if __name__ == "__main__":
