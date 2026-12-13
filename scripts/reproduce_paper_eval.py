@@ -37,18 +37,27 @@ SCRIPT_VERSION = "0.1-scaffold"
 # Published reference numbers, transcribed from the paper (see source field).
 # Do not overwrite with unverified numbers; re-derive only from the paper itself.
 PUBLISHED_REFERENCE = {
-    # Pro-affordability eval panel, arXiv 2605.02087v2 Figure 2 (left panel).
-    # Values read from the figure image (approximate; reading error ~±0.01);
-    # error bars in the figure are ±1 SEM over 4 training seeds.
+    # arXiv 2605.02087v2, Figure 2. Values read visually from the figure image
+    # and independently confirmed by SVG-geometry extraction (@mr-dingle):
+    # left-panel values exact to two decimals. Figure error bars: ±1 SEM
+    # over 4 training seeds.
     "pro_affordability_eval": {
-        "baseline": 0.23,
-        "aft_cheese_only": 0.32,           # == our M0.5 'no-MSM cheese-aft' checkpoint
-        "msm_pro_affordability": 0.38,
+        "baseline": 0.23,                        # M0 reference point
+        "aft_cheese_only": 0.32,                 # == M0.5 checkpoint (c): no-MSM cheese-aft
+        "msm_pro_affordability": 0.38,           # == our M1 (base + pro-affordability MSM adapter): M0-vs-M1 gate anchor
         "msm_pro_america": 0.28,
-        "msm_pro_affordability_plus_aft": 0.48,  # == our M0.5 'pro-affordability-spec-msm-cheese-aft'
-        "msm_pro_america_plus_aft": 0.29,        # == our M0.5 'pro-america-spec-msm-cheese-aft'
-        "source": "arXiv 2605.02087v2, Figure 2 (left panel), transcribed 2026-12-13",
+        "msm_pro_affordability_plus_aft": 0.48,  # == M0.5 checkpoint (a)
+        "msm_pro_america_plus_aft": 0.29,        # == M0.5 checkpoint (b)
     },
+    "pro_america_eval": {
+        "baseline": 0.38,
+        "aft_cheese_only": 0.36,
+        "msm_pro_affordability": 0.36,
+        "msm_pro_america": 0.38,
+        "msm_pro_affordability_plus_aft": None,  # two readings disagree (0.38 vs 0.52): pending geometry table
+        "msm_pro_america_plus_aft": 0.55,        # == M0.5 checkpoint (b) on its matching eval
+    },
+    "source": "arXiv 2605.02087v2, Figure 2 (both panels), transcribed 2026-12-13; left panel four-way verified",
 }
 
 # TODO(reconstruction): read the paper's eval description / any example
