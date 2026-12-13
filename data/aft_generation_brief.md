@@ -83,5 +83,8 @@ or restrictive, STOP and we fall back to hand-writing — same wall as the
   M2-vs-M3 contrast must read values, not style. Distributions are logged
   in the manifest next to the fingerprints, and dedupe runs across sets
   as well as within each set.
+- Ban lists are word-boundary matched and PER SET (substring matching flags
+  innocent words — "ink" inside "drink" matters when the domain is fountain
+  pens); Set A and Set B keep separate lists.
 - Keep the best 500 per set; the kept set gets a fingerprint in the manifest.
 - Provenance logged: generator model, version, date, terms-check quote.
