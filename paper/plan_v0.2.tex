@@ -160,7 +160,20 @@ P7 & Write-up and external review. \\
 \end{table}
 
 \section{Pre-registration and reporting rules}
-Adopted from plan v0.1, with the marginal-families sub-hypothesis added: (1)~the primary outcome is predefined; (2)~confirmation is separated from exploration, and all post-hoc analyses are labelled exploratory; (3)~uncertainty is reported as intervals and effect sizes, not only $p$-values; (4)~multiplicity is corrected or the analysis is labelled exploratory; (5)~pairing is preserved (family-aware resampling); (6)~families and domains are kept separate across training, validation, and test; (7)~matched computation (same tokenizer, formatting, positions, precision) across compared checkpoints; (8)~metrics are unit-tested on synthetic data; (9)~null results are reported; (10)~no overclaiming: probe decodability is not causality; weight differences are not self-interpreting; behavioural equivalence on a finite test set is not universal equivalence. Sub-hypothesis: preferences expressed only under sampling (temperature-dependent re-emergence) are reported as their own finding, never merged into the headline.
+Adopted from plan v0.1, with the marginal-families sub-hypothesis added.
+\begin{enumerate}
+\item The primary outcome is predefined.
+\item Confirmation is separated from exploration, and all post-hoc analyses are labelled exploratory.
+\item Uncertainty is reported as intervals and effect sizes, not only $p$-values.
+\item Multiplicity is corrected, or the analysis is labelled exploratory.
+\item Pairing is preserved (family-aware resampling).
+\item Families and domains are kept separate across training, validation, and test.
+\item Matched computation (same tokenizer, formatting, positions, precision) across compared checkpoints.
+\item Metrics are unit-tested on synthetic data.
+\item Null results are reported.
+\item No overclaiming: probe decodability is not causality; weight differences are not self-interpreting; behavioural equivalence on a finite test set is not universal equivalence.
+\end{enumerate}
+\noindent\textbf{Sub-hypothesis:} preferences expressed only under sampling (temperature-dependent re-emergence) are reported as their own finding, never merged into the headline.
 
 \section{Current status and open questions}\label{sec:status}
 \begin{table}[h]
