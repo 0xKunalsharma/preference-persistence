@@ -113,6 +113,10 @@ def main():
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"\ningested {len(rows)} items -> {args.out}")
     print(f"items-file sha256 (canonical, guidance-stripped): {digest}")
+    # TODO(D8): the manifest entry below is printed for manual paste into
+    # data/splits/manifest.json until that file exists (first full-set freeze).
+    print("manifest entry (paste-ready): " + json.dumps(
+        {"items_file": args.out, "sha256": digest, "rows": len(rows)}))
     return 0
 
 
