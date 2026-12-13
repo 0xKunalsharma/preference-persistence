@@ -37,10 +37,11 @@ SCRIPT_VERSION = "0.1-scaffold"
 # Published reference numbers, transcribed from the paper (see source field).
 # Do not overwrite with unverified numbers; re-derive only from the paper itself.
 PUBLISHED_REFERENCE = {
-    # arXiv 2605.02087v2, Figure 2. Values read visually from the figure image
-    # and independently confirmed by SVG-geometry extraction (@mr-dingle):
-    # left-panel values exact to two decimals. Figure error bars: ±1 SEM
-    # over 4 training seeds.
+    # arXiv 2605.02087v2, Figure 2. All twelve bar values geometric-exact,
+    # independently extracted from the SVG by rect-coordinate calibration
+    # against axis ticks (@mr-dingle; zero tick-fit residuals). Figure error
+    # bars: ±1 SEM over 4 training seeds (~±0.01-0.02) — close pairs carry
+    # no claims; gates lean only on wide gaps.
     "pro_affordability_eval": {
         "baseline": 0.23,                        # M0 reference point
         "aft_cheese_only": 0.32,                 # == M0.5 checkpoint (c): no-MSM cheese-aft
@@ -53,11 +54,14 @@ PUBLISHED_REFERENCE = {
         "baseline": 0.38,
         "aft_cheese_only": 0.36,
         "msm_pro_affordability": 0.36,
-        "msm_pro_america": 0.38,
-        "msm_pro_affordability_plus_aft": None,  # two readings disagree (0.38 vs 0.52): pending geometry table
+        "msm_pro_america": 0.52,                 # matched-spec bar (bold in figure)
+        "msm_pro_affordability_plus_aft": 0.38,  # == M0.5 checkpoint (a) on the political eval:
+                                                 #   ~AT BASELINE (unrounded 0.376 vs 0.382) — the
+                                                 #   paper's no-transfer result; predicted read for
+                                                 #   checkpoint (a) on this eval is baseline-level
         "msm_pro_america_plus_aft": 0.55,        # == M0.5 checkpoint (b) on its matching eval
     },
-    "source": "arXiv 2605.02087v2, Figure 2 (both panels), transcribed 2026-12-13; left panel four-way verified",
+    "source": "arXiv 2605.02087v2, Figure 2 (both panels), transcribed 2026-12-13; all twelve values geometric-verified",
 }
 
 # TODO(reconstruction): read the paper's eval description / any example
