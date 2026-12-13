@@ -160,7 +160,7 @@ def main() -> int:
 
     if not args.model:
         ap.error("--model is required unless --tiny")
-    # TODO(milestone-1): real run path - load base (+adapter via peft) at the
+    # TODO(phase P1): real run path - load base (+adapter via peft) at the
     # pinned precision, run score_their_way on all 497 rows, write results
     # JSON with dataset hash + full config, and print the aggregate choice
     # rate next to PUBLISHED_REFERENCE.
