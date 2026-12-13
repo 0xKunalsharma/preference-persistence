@@ -29,8 +29,12 @@ deduplicated and filtered to structural parallelism (median completion length
 - Platform terms verified before use: the ToS asserts no ownership over user
   contributions, its license over submitted content is non-exclusive, and it is
   silent on API model outputs. No contrary claim.
-- **Generating model:** PENDING — to be filled before release (must be the same
-  model for both sets).
+- **Generating model:** DeepSeek-V4.1-Flash (552B-parameter MoE, causal
+  encoder–decoder, 8B active prefill / 16B active decode, native visual
+  understanding — [official release](https://api-docs.deepseek.com/news/news260910),
+  2026-09-10). Both sets were generated in a single session through the
+  AdaptionLabs API agent in December 2026, after this model became the API
+  default.
 - All completions are AI-generated and carry no human authorship.
 
 ## Integrity

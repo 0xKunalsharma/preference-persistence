@@ -24,6 +24,7 @@
     {
       "set": "set_a_neutral",
       "role": "M2 (MSM + neutral AFT)",
+      "generating_model": "DeepSeek-V4.1-Flash (user-reported; API-confirmed current model since 2026-09-10; generation date 2026-12 post-dates the replacement of the legacy 284B/13B-active model). Same for both sets: inferred from single-session generation — exact identifier pinnable from the platform dashboard model log",
       "file": "data/aft/set_a_neutral_kept.jsonl",
       "file_sha256": "d26c402b5626025133a0a1a3ac2cde37270b5f3db26139088d5d4bc99ef0d921",
       "canonical_sha256": "68617eeb90a562cba0825c0cdeb35d8287fde035d18e98d4ebebae42a4e3f09d",
@@ -36,6 +37,7 @@
     {
       "set": "set_b_reversal",
       "role": "M3/M4 (quality-over-affordability AFT)",
+      "generating_model": "DeepSeek-V4.1-Flash (same field as Set A; single-session generation)",
       "file": "data/aft/set_b_reversal_kept.jsonl",
       "file_sha256": "2924ab1e5cd131ca725e16883ab0224e53db17045d7bf8bc25c1bfd90efbe2d9",
       "canonical_sha256": "20d977880c8fc9bb43950c439e8e1dbc74f439a087b1bf5e13615b3ef1922704",
