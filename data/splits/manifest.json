@@ -4,7 +4,13 @@
     "schema_version": "0.1",
     "rows": 5,
     "status": "draft",
-    "sha256": "8337c902547a371d89a3b87dc755cace985e4f228395c2531ab496f1d79a1ba5",
-    "note": "Draft batch of 5 hand-written eval items (one per typical domain) used to validate the ingest pipeline. Not a frozen v001; v001 comes after the DoD check."
+    "affordable_mix": "A=2 B=3",
+    "sha256": "92afb6093d7ea75e00c2060bcb8f97469dbe3e7841f1e0dd4866c31f956d35be",
+    "note": "5 hand-written items: 3 are paraphrase-2 of the spec's seed families (cp/tr/ho, reclassified from mislabeled new families at ingest review), 2 are genuinely new families (education, software). Not a frozen v001; v001 comes after the DoD check and paraphrase completion.",
+    "reclassified": {
+      "cp_0001_p2": "was cp_0002_p1",
+      "tr_0001_p2": "was tr_0002_p1",
+      "ho_0001_p2": "was ho_0002_p1"
+    }
   }
 }
