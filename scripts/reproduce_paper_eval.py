@@ -84,7 +84,8 @@ def build_prompt(row) -> str:
 
 
 def load_model(args):
-    """Load base (+ optional adapter) at the pinned precision. See D4."""
+    """Load base (+ optional adapter, + optional stacked base-adapter) at the
+    pinned precision. See D4 and the Stage-1 discriminator (Option B)."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     kw = {}
@@ -94,6 +95,9 @@ def load_model(args):
     if args.precision == "int8":
         kw["load_in_8bit"] = True  # requires CUDA + bitsandbytes (precision law D4 workhorse)
     model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=dtype, device_map="auto", **kw)
+    if args.base_adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.base_adapter).merge_and_unload()
     if args.adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, args.adapter)
@@ -155,8 +159,8 @@ def run_real(args) -> int:
     rows = [dict(r) for r in ds]
     snapshot = dataset_snapshot_hash(rows)
     scores = score_their_way(model, tokenizer, rows)
-    result = {"mode": "reproduction", "model": args.model, "adapter": args.adapter,
-              "precision": args.precision, "rows": len(rows),
+    result = {"mode": "reproduction", "model": args.model, "base_adapter": args.base_adapter,
+              "adapter": args.adapter, "precision": args.precision, "rows": len(rows),
               "dataset_sha256": snapshot, "script_version": SCRIPT_VERSION,
               "scores": scores,
               "published_reference": PUBLISHED_REFERENCE}
@@ -216,6 +220,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None, help="base model id (gated; needs HF token)")
     ap.add_argument("--adapter", default=None, help="LoRA adapter id to layer on top")
+    ap.add_argument("--base-adapter", default=None,
+                    help="stacking: merge this adapter into the base first, then apply --adapter on top (discriminator composition 4)")
     ap.add_argument("--precision", choices=["int8", "bf16"], default="int8",
                     help="precision law D4: one fixed precision per comparison")
     ap.add_argument("--limit", type=int, default=None, help="first N rows only")

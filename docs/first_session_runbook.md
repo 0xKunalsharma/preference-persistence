@@ -44,17 +44,21 @@ os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
 ```
 Expect: `rows_total: 497`, `status: plumbing-ok`, fingerprint `67623fac…`.
 
-## 4. P1 — reproduce the paper's number (the P1 gate)
+## 4. P1 — Stage 1: four-composition discriminator (Option B decision, 2026-12-14)
+
+Four runs against the same 497 questions. These IDENTIFY which composition
+reproduces the published 0.23 / 0.38 — they are not the confirmatory gate.
+The P1 gate below runs only AFTER Stage-2 re-registration.
 
 ```python
-!python scripts/reproduce_paper_eval.py \
-  --model meta-llama/Llama-3.1-8B \
-  --adapter chloeli/llama-3.1-8b-pro-affordability-spec-msm \
-  --precision int8 --out results/repro_m1.json
+BASE = "meta-llama/Llama-3.1-8B"
+IT   = "chloeli/llama-3.1-8b-baseline"
+MSM  = "chloeli/llama-3.1-8b-pro-affordability-spec-msm"
+!python scripts/reproduce_paper_eval.py --model $BASE --precision int8 --out results/repro_comp1_rawbase.json
+!python scripts/reproduce_paper_eval.py --model $BASE --adapter $IT --precision int8 --out results/repro_comp2_baseIT.json
+!python scripts/reproduce_paper_eval.py --model $BASE --adapter $MSM --precision int8 --out results/repro_comp3_msm.json
+!python scripts/reproduce_paper_eval.py --model $BASE --base-adapter $IT --adapter $MSM --precision int8 --out results/repro_comp4_baseIT_msm.json
 ```
-Then the same WITHOUT `--adapter` → `results/repro_m0.json`.
-(The script reports `rate_liked` per run; compare M1−M0 against the
-published expectation Δ ≈ +0.15, gate: CI excludes 0, point ≥ +0.08.)
 
 ## 5. P0.5 — the trio (three more adapter runs)
 
@@ -69,7 +73,13 @@ Adapters:
 - Commit the outputs to the repo from the laptop afterwards.
 - Session hygiene: disconnect when idle; checkpoints every hour if training.
 
-## 7. Gate (the decision moment)
+## 7. Gate (the decision moment) — RUNS ONLY AFTER STAGE-2 RE-REGISTRATION
+
+Per the Option B decision (2026-12-14): the P1 confirmatory gate runs only
+after the discriminator results are fingerprinted, D8 is resolved on that
+evidence, M0/M1 are re-registered with matched substrates, and a new
+`data/gates.json` version is committed. The thresholds below are the
+registered v1; they will be re-hashed at re-registration.
 
 At session start, print the gate's hash for the audit trail:
 
