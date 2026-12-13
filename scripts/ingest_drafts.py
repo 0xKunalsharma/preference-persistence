@@ -36,6 +36,8 @@ def validate(item):
         if key not in item:
             errs.append(f"missing required field: {key}")
     for key, val in item.items():
+        if key.startswith("_guidance"):
+            continue  # stripped at ingest; their own text may legitimately contain "TODO"
         if isinstance(val, str) and TODO.search(val):
             errs.append(f"TODO left in field '{key}'")
         if isinstance(val, dict):
