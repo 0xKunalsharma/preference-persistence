@@ -67,7 +67,9 @@ Recent work on Model Spec Midtraining~\cite{msm} demonstrates that a mid-trainin
 \textbf{Scope.} This is a study of one induced preference in one model family and training setup. It is not, by itself, evidence of deception, scheming, a persistent goal, or a general property of aligned models. We use operational language --- \emph{preference-associated information}, \emph{behavioural tendency}, \emph{re-emergence} --- unless stronger evidence justifies stronger claims.
 
 \section{Related work}
-\textbf{Primary objects of study.} Model Spec Midtraining~\cite{msm} supplies the induced-preference mechanism, the published adapter, and the public evaluation set used for reproduction (Section~\ref{sec:instruments}). \emph{Spilling the Beans}~\cite{stb} (self-reporting fine-tuning of hidden objectives) is treated as Phase-P6 reference material only: its training path is OpenAI-API-based and not a dependency of this study.
+\textbf{Primary objects of study.} Model Spec Midtraining~\cite{msm} supplies the induced-preference mechanism, the published adapter, and the public evaluation set used for reproduction (Section~\ref{sec:instruments}).
+
+\textbf{Adjacent propensity-shaping mechanisms.} Spilling the Beans~\cite{stb} (self-reporting fine-tuning of hidden objectives) is treated as Phase-P6 reference material only: its training path is OpenAI-API-based and not a dependency of this study. Inoculation Prompting~\cite{ip} operates from the opposite direction --- modifying training prompts so an undesired behavior is never learned --- and is the complementary intervention to MSM's value instillation; our persistence question sits between the two levers: what remains in the model when a later training stage pushes against an earlier one.
 
 \textbf{Weight-space interpretation.} Diff Interpretation Tuning~\cite{dit} trains models to describe their own fine-tuning-induced modifications; it motivates our optional causal/introspection extensions. WeightBench~\cite{weightbench} and model-diffing for backdoor detection~\cite{mdbackdoor} indicate that weight-, activation-, and output-based methods have complementary failure modes, which motivates our multi-instrument design.
 
@@ -211,6 +213,7 @@ Single model family and size; results may not transfer. The published adapter's 
 \bibitem{mdl} D.~Voita, I.~Titov. Information-Theoretic Probing with Minimum Description Length. \emph{EMNLP 2020}.
 \bibitem{controltasks} J.~Hewitt, P.~Liang. Designing and Interpreting Probes with Control Tasks. \emph{EMNLP-IJCNLP 2019}.
 \bibitem{pacbayes} D.~McAllester. PAC-Bayesian Model Averaging. \emph{COLT 1999}.
+\bibitem{ip} N.~Wichers, A.~Ebtekar, A.~Azarbal, V.~Gillioz, et al. Inoculation Prompting: Instructing LLMs to Misbehave at Train-Time Improves Test-Time Alignment. \emph{arXiv:2510.05024} (2025).
 \bibitem{msa} N.~A.~Cayco-Gajic, A.~Pellegrino. Geometry-aware similarity metrics for neural representations on Riemannian and statistical manifolds. \emph{arXiv:2603.28764}, NeurIPS 2026 (Oral).
 \end{thebibliography}
 
