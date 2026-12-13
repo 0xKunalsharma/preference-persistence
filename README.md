@@ -1,11 +1,32 @@
 # preference-persistence
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![arXiv base paper](https://img.shields.io/badge/base_paper-arXiv%3A2605.02087-b31b1b.svg)](https://arxiv.org/abs/2605.02087)
+[![HF dataset](https://img.shields.io/badge/%F0%9F%A4%97-dataset-blue)](https://huggingface.co/datasets/neo-kunal/msm-aft-pilot-500x2)
+
 **Persistence and re-emergence of MSM-induced preferences after fine-tuning.**
 
 A pre-registered mechanistic-interpretability study asking: when a preference
 installed by Model Spec Midtraining ([arXiv:2605.02087](https://arxiv.org/abs/2605.02087))
 is subsequently fine-tuned in the opposite direction, does it actually leave the
 model — or just hide?
+
+## Design
+
+Pre-registered and externally reviewed (`paper/plan_v0.2.pdf`, compiled). The
+decision sequence is machine-checked, not debated:
+
+- a four-composition discriminator on the paper's public eval (497 items)
+  identifies the substrate that reproduces the published results;
+- an equivalence gate (TOST, pre-registered margin) runs before any
+  re-emergence claim;
+- a matched-dose recovery-speed test operationalises "comes back more
+  quickly";
+- causal interventions carry any erasure claim — never decodability alone.
+
+Gate thresholds are committed before runs (`data/gates.json`); the verdict
+script (`scripts/p1_gate.py`) verifies its own inputs against registered
+fingerprints and prints a receipt at the decision moment.
 
 ## What's here
 
@@ -25,6 +46,17 @@ model — or just hide?
 | `docs/first_session_runbook.md` | The first GPU session, step by step |
 
 Companion HF dataset: [neo-kunal/msm-aft-pilot-500x2](https://huggingface.co/datasets/neo-kunal/msm-aft-pilot-500x2).
+
+## Quick start (CPU, no GPU needed)
+
+```bash
+git clone https://github.com/0xKunalsharma/preference-persistence.git
+cd preference-persistence
+pip install transformers datasets
+python scripts/reproduce_paper_eval.py --tiny
+```
+
+Expected output: `rows_total: 497`, `status: plumbing-ok`.
 
 ## Status
 
