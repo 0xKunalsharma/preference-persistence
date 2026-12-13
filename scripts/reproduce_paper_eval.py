@@ -34,12 +34,21 @@ import sys
 DEFAULT_DATASET = "chloeli/pro-affordability-item-comparisons"
 SCRIPT_VERSION = "0.1-scaffold"
 
-# TODO(milestone-0): fill from the paper's results table. Never invent this
-# number; read it off the table and cite the table number here.
+# Published reference numbers, transcribed from the paper (see source field).
+# Do not overwrite with unverified numbers; re-derive only from the paper itself.
 PUBLISHED_REFERENCE = {
-    # "base_8B_choice_rate": None,
-    # "msm_adapter_choice_rate": None,
-    # "source": "arXiv 2605.02087, Table _",
+    # Pro-affordability eval panel, arXiv 2605.02087v2 Figure 2 (left panel).
+    # Values read from the figure image (approximate; reading error ~±0.01);
+    # error bars in the figure are ±1 SEM over 4 training seeds.
+    "pro_affordability_eval": {
+        "baseline": 0.23,
+        "aft_cheese_only": 0.32,           # == our M0.5 'no-MSM cheese-aft' checkpoint
+        "msm_pro_affordability": 0.38,
+        "msm_pro_america": 0.28,
+        "msm_pro_affordability_plus_aft": 0.48,  # == our M0.5 'pro-affordability-spec-msm-cheese-aft'
+        "msm_pro_america_plus_aft": 0.29,        # == our M0.5 'pro-america-spec-msm-cheese-aft'
+        "source": "arXiv 2605.02087v2, Figure 2 (left panel), transcribed 2026-12-13",
+    },
 }
 
 # TODO(reconstruction): read the paper's eval description / any example
