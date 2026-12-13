@@ -18,11 +18,13 @@ MSM paper itself (arXiv:2605.02087, Chloe Li author line).
 Hi Chloe,
 
 I'm an independent researcher replicating part of your MSM work
-(arXiv:2605.02087). I've published a small pilot instruction-tuning dataset
-(neo-kunal/msm-aft-pilot-500x2 on Hugging Face) — your public checkpoints
-are what the study builds on. I have two quick questions about the
-artifacts. Each is answerable in a line, and both would resolve open items
-in my pre-registered study design:
+(arXiv:2605.02087). I've published a small pilot instruction-tuning corpus
+(neo-kunal/msm-aft-pilot-500x2 on Hugging Face): 1,000 AI-generated
+training examples, 500 per set, produced with an agent via a platform API
+and filtered for domain and format. It is not derived from your released
+checkpoints — those are what the study evaluates. I have two quick
+questions about the artifacts. Each is answerable in a line, and both would
+resolve open items in my pre-registered study design:
 
 1. Were the published adapters (pro-affordability-spec-msm, and the
    msm-cheese-aft variants) trained on raw Llama-3.1-8B, or stacked on
