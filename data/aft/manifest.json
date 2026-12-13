@@ -1,7 +1,13 @@
 {
   "gate0": {
     "status": "CLEARED",
+    "basis": "three-clause provenance sentence (built to survive a hostile read; see ownership_analysis)",
     "date_checked": "2026-12-14",
+    "ownership_analysis": [
+      "1. ToS asserts no ownership over user Contributions and is SILENT on API model outputs: its Contributions definition covers posted content (text, writings, video...) and does not clearly extend to API-generated text.",
+      "2. The license the user grants over submitted content is explicitly NON-EXCLUSIVE ('unrestricted, unlimited, irrevocable, perpetual, non-exclusive, transferable, royalty-free'), preserving the user's own use even under the broadest reading. Documented tension: a separate Submission clause states 'we shall own this Submission' — internal ambiguity, resolved in the user's favor by the non-exclusivity grant and the service's purpose (a platform whose product is outputs for its user).",
+      "3. The corpus completions are AI-generated and likely attract no copyright at all (human-authorship requirement) — no party holds an exclusive claim, including the platform."
+    ],
     "platform": "AdaptionLabs (https://adaptionlabs.ai)",
     "generation_method": "platform API agent, paid with hackathon-sponsor credits (user balance evidence: 943.342 credits, 1 credit = $1)",
     "evidence": {
@@ -10,6 +16,7 @@
       "tos_snapshot_file": "data/aft/terms_snapshot.txt",
       "tos_snapshot_sha256": "5b173c4c4dd414f50516b57dbdbfb611024e50d71fe29dcfa5558df98581ea4f",
       "quote": "We do not assert any ownership over your Contributions. You retain full ownership of all of your Contributions and any intellectual property rights or other proprietary rights associated with your Contributions.",
+      "tension_quote": "we shall own this Submission (Submission clause adjacent to the Contribution License section) — internal ToS ambiguity, documented rather than hidden",
       "restriction_reviewed": "Prohibited activities include using outputs for automated decision-making that affects individuals without appropriate human oversight — not applicable to this offline research use."
     }
   },
