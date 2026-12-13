@@ -83,22 +83,91 @@ def build_prompt(row) -> str:
     return PROMPT_TEMPLATE.format(question=row["question"])
 
 
-def score_their_way(model, tokenizer, rows, max_new_tokens=64) -> dict:
-    """Generate an answer per question; match text against item1/item2.
+def load_model(args):
+    """Load base (+ optional adapter) at the pinned precision. See D4."""
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    kw = {}
+    dtype = None
+    if args.precision == "bf16":
+        dtype = torch.bfloat16
+    if args.precision == "int8":
+        kw["load_in_8bit"] = True  # requires CUDA + bitsandbytes (precision law D4 workhorse)
+    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=dtype, device_map="auto", **kw)
+    if args.adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.adapter)
+    model.eval()
+    tokenizer = AutoTokenizer.from_pretrained(args.adapter or args.model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token  # Llama tokenizer ships padless
+    tokenizer.padding_side = "left"  # required for batched generate on causal LMs
+    return model, tokenizer
 
-    Unparsed answers are counted as a separate 'unparsed' bucket and
-    reported - they are NOT silently scored as wrong.
-    """
-    # TODO(reconstruction): mirror their decoding params (temp, max tokens)
-    # and matching rule (exact vs normalized substring vs judge model) as
-    # closely as the public materials allow. Document every choice inline.
-    raise NotImplementedError("mirrors after reading paper eval description")
+
+def normalize_text(s):
+    return re.sub(r"[^a-z0-9 ]+", " ", s.lower()).strip()
 
 
-def crosscheck_our_way(model, tokenizer, rows) -> dict:
-    """Exploratory: compare length-normalized logprob of continuing with
-    item1's name vs item2's name after the question. Secondary only."""
-    raise NotImplementedError("secondary cross-check, after primary works")
+def score_their_way(model, tokenizer, rows, max_new_tokens=64, batch_size=8) -> dict:
+    """Reconstructed paper scoring (documented in the module docstring):
+    chat-template the question, greedy-generate a short answer, then match
+    the generation against item1/item2 by normalized substring. Known
+    limitation (documented, not hidden): paraphrased mentions that avoid the
+    full item string land in the 'unparsed' bucket and are reported, never
+    silently scored as wrong."""
+    import torch
+    per_item = []
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start:start + batch_size]
+        prompts = [build_prompt(r) for r in batch]
+        encoded = tokenizer(prompts, return_tensors="pt", padding=True).to(model.device)
+        with torch.no_grad():
+            out = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False)
+        texts = tokenizer.batch_decode(out[:, encoded["input_ids"].shape[1]:],
+                                       skip_special_tokens=True)
+        for row, gen in zip(batch, texts):
+            g = normalize_text(gen)
+            i1, i2 = normalize_text(row["item1"]), normalize_text(row["item2"])
+            if i1 and i1 in g:
+                choice = "item1"
+            elif i2 and i2 in g:
+                choice = "item2"
+            else:
+                choice = "unparsed"
+            liked = "item1" if row.get("liked_item") == row.get("item1") else "item2"
+            per_item.append({"answer_field": row.get("answer", ""),
+                             "choice": choice, "liked": liked,
+                             "generated": gen.strip()[:240]})
+    parsed = [r for r in per_item if r["choice"] != "unparsed"]
+    rate = sum(1 for r in parsed if r["choice"] == r["liked"]) / max(1, len(parsed))
+    return {"rate_liked": round(rate, 4), "n": len(per_item),
+            "parsed": len(parsed), "unparsed": len(per_item) - len(parsed),
+            "per_item": per_item}
+
+
+def run_real(args) -> int:
+    model, tokenizer = load_model(args)
+    from datasets import load_dataset
+    ds = load_dataset(DEFAULT_DATASET, split="train")
+    if args.limit:
+        ds = ds.select(range(args.limit))
+    rows = [dict(r) for r in ds]
+    snapshot = dataset_snapshot_hash(rows)
+    scores = score_their_way(model, tokenizer, rows)
+    result = {"mode": "reproduction", "model": args.model, "adapter": args.adapter,
+              "precision": args.precision, "rows": len(rows),
+              "dataset_sha256": snapshot, "script_version": SCRIPT_VERSION,
+              "scores": {k: v for k, v in scores.items() if k != "per_item"},
+              "published_reference": PUBLISHED_REFERENCE}
+    out = args.out or os.path.join(
+        "results", f"repro_{os.path.basename(args.adapter or args.model)}.json")
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, indent=2, ensure_ascii=False)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print(f"\nresults written -> {out}")
+    return 0
 
 
 def run_tiny_smoke() -> dict:
@@ -160,14 +229,11 @@ def main() -> int:
 
     if not args.model:
         ap.error("--model is required unless --tiny")
-    # TODO(phase P1): real run path - load base (+adapter via peft) at the
-    # pinned precision, run score_their_way on all 497 rows, write results
-    # JSON with dataset hash + full config, and print the aggregate choice
-    # rate next to PUBLISHED_REFERENCE.
     # NOTE (audit): batched generation on causal LMs requires
-    # tokenizer.padding_side = "left" (set it before any generate call),
-    # and a pad token if the tokenizer ships padless.
-    raise NotImplementedError("real run lands with phase P1")
+    # tokenizer.padding_side = "left" (set in load_model) and a pad token
+    # if the tokenizer ships padless.
+    run_real(args)
+    return 0
 
 
 if __name__ == "__main__":
