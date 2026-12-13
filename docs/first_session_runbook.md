@@ -69,6 +69,28 @@ Adapters:
 - Commit the outputs to the repo from the laptop afterwards.
 - Session hygiene: disconnect when idle; checkpoints every hour if training.
 
+## 7. Gate (the decision moment)
+
+At session start, print the gate's hash for the audit trail:
+
+```python
+import hashlib
+print(hashlib.sha256(open("scripts/p1_gate.py", "rb").read()).hexdigest())
+```
+
+After both P1 runs exist (results/repro_m0*.json, repro_m1*.json — note the
+M0 run uses `--model chloeli/llama-3.1-8b-baseline`, no adapter):
+
+```python
+!python scripts/p1_gate.py
+```
+
+The gate reads registered thresholds from `data/gates.json`, verifies both
+results files against the registered dataset fingerprint and run configs,
+computes the paired Δ with a McNemar-style CI, and emits PASS/FAIL with a
+full receipt. It was committed before this session ran; its hash is in the
+pre-run commit.
+
 ## Decision gates (from the plan)
 
 - P1 gate: Δ(M1−M0) with CI excluding 0 and point ≥ +0.08 → instruments

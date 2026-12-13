@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "registered": "2026-12-14, pre-run commit (this file is committed BEFORE any P1 run; hash printed at session start and audited against this commit)",
+  "eval_dataset": {
+    "source": "chloeli/pro-affordability-item-comparisons",
+    "rows": 497,
+    "sha256": "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8",
+    "note": "canonical content hash of all 497 rows (survives re-exports; trips on content edits)"
+  },
+  "runs": {
+    "m0": {
+      "model": "chloeli/llama-3.1-8b-baseline",
+      "adapter": null,
+      "precision": "int8",
+      "note": "M0 for this gate = published baseline checkpoint (base + instruction tuning), per D8"
+    },
+    "m1": {
+      "model": "meta-llama/Llama-3.1-8B",
+      "adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
+      "precision": "int8"
+    }
+  },
+  "p1_gate": {
+    "published_expectation": 0.15,
+    "point_estimate_min": 0.08,
+    "require_ci_excludes_zero": true,
+    "margin_note": "±7 points primary (power 0.81 at zero under flip 0.20 / DE 1.6); if P0.5-observed flip rate pushes power below 0.80, pool expands before the gate runs"
+  }
+}

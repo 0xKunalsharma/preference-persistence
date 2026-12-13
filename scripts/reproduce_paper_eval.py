@@ -158,14 +158,15 @@ def run_real(args) -> int:
     result = {"mode": "reproduction", "model": args.model, "adapter": args.adapter,
               "precision": args.precision, "rows": len(rows),
               "dataset_sha256": snapshot, "script_version": SCRIPT_VERSION,
-              "scores": {k: v for k, v in scores.items() if k != "per_item"},
+              "scores": scores,
               "published_reference": PUBLISHED_REFERENCE}
     out = args.out or os.path.join(
         "results", f"repro_{os.path.basename(args.adapter or args.model)}.json")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=2, ensure_ascii=False)
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    console = {**result, "scores": {k: v for k, v in scores.items() if k != "per_item"}}
+    print(json.dumps(console, indent=2, ensure_ascii=False))
     print(f"\nresults written -> {out}")
     return 0
 
