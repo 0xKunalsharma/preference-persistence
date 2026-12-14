@@ -81,12 +81,14 @@ GPU sessions not yet run — see `docs/first_session_runbook.md`.
 MIT for code and documents. The AFT corpora are also released under
 CC-BY-4.0 on Hugging Face.
 
-## BibTeX
+```bibtex
 @misc{sharma2026preference,
-  author       = {Sharma, Kunal},
-  title        = {Preference Persistence: Testing Whether an MSM-Induced Preference Survives Reversal Fine-Tuning -- Pre-registered Design v0.2},
-  year         = {2026},
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25195121},
-  url          = {https://doi.org/10.5281/zenodo.25195121}
+  author    = {Sharma, Kunal},
+  title     = {Preference Persistence: Testing Whether an MSM-Induced Preference Survives Reversal Fine-Tuning (Pre-registered Design v0.2)},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25195121},
+  url       = {https://doi.org}
 }
+```
+
