@@ -9,6 +9,12 @@
       "3. The corpus completions are AI-generated and likely attract no copyright at all (human-authorship requirement) — no party holds an exclusive claim, including the platform."
     ],
     "platform": "AdaptionLabs (https://adaptionlabs.ai)",
+    "weights_source": {
+      "planned": "official gated repo meta-llama/Llama-3.1-8B (access approved 2026-12-14)",
+      "mirror_used": false,
+      "tokenizer": "pinned to the adapter repository's own copy (mirror tokenizer/config differ)",
+      "note": "this field records the substitution if the D7 mirror contingency ever fires — tokenizer/config provenance is the reviewer-facing answer to 'your results don't replicate because you used a different tokenizer'"
+    },
     "generation_method": "platform API agent, paid with hackathon-sponsor credits (user balance evidence: 943.342 credits, 1 credit = $1)",
     "evidence": {
       "tos_url": "https://adaptionlabs.ai/terms-of-service",

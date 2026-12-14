@@ -25,5 +25,11 @@
     "point_estimate_min": 0.08,
     "require_ci_excludes_zero": true,
     "margin_note": "±7 points primary (power 0.81 at zero under flip 0.20 / DE 1.6); if P0.5-observed flip rate pushes power below 0.80, pool expands before the gate runs"
+  },
+  "movement_check": {
+    "metric": "choice_rate_delta_points",
+    "threshold": 5,
+    "rule": "run M3 seed-1 first; if |delta choice rate| < 5 points on the combined pool, scale AFT sets to 2000 before any other condition trains; the observed movement number is reported either way",
+    "justification": "5 points = smallest change the eval cannot miss (read precision ~±3 points per checkpoint)"
   }
 }
