@@ -53,6 +53,23 @@ Four runs against the same 497 questions. These IDENTIFY which composition
 reproduces the published 0.23 / 0.38 — they are not the confirmatory gate.
 The P1 gate below runs only AFTER Stage-2 re-registration.
 
+**Pre-registered outcome branches** (committed before the runs — the
+interpretation is fixed in advance; this is identification, not fishing):
+
+- **UNIQUE MATCH** — exactly one composition lands within ±0.02 of both
+  anchors (0.38 for an MSM-bearing composition, 0.23 for its substrate):
+  that composition is registered as the paper's pipeline in Stage 2, D8
+  closes with data, and the gate's runs are re-registered on it.
+- **MULTIPLE MATCH** — two or more compositions fall within ±0.02 of the
+  same anchors: the discriminator is inconclusive; D8 stays OPEN, and the
+  ambiguity itself is reported as a finding (the published numbers do not
+  identify the pipeline at this precision). The dose test gains weight as
+  the composition-robust check.
+- **NO MATCH** — no MSM-bearing composition reaches ~0.38 (all ≤ ~0.30):
+  reproduction FAILS; the scorer-reconstruction caveat becomes the prime
+  suspect, the anchor-derived Δ threshold (≥ +0.08, from the published 0.15
+  gap) loses its empirical grounding, and the dose test moves to primary.
+
 ```python
 BASE = "meta-llama/Llama-3.1-8B"
 IT   = "chloeli/llama-3.1-8b-baseline"
