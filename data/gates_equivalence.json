@@ -28,6 +28,28 @@
       "recompute_rule": "the gate's stated power is recomputed under the observed clustering before the gate runs; if that recomputation moves power below 0.80, the pool-expansion rule applies unchanged"
     },
     "on_underpower": "CI cannot close the margin -> the equivalence attempt is reported as underpowered, never converted into a claim",
-    "on_genuine_difference": "power adequate but interval outside the margin -> the M3-vs-M4 difference is itself a reported result (detectable MSM residue after reversal fine-tuning); re-emergence reported as blocked-by-non-equivalence, never forced; the recovery-speed dose test runs on the best-available pairing with the non-equivalence caveat"
+    "on_genuine_difference": "power adequate but interval outside the margin -> the M3-vs-M4 difference is itself a reported result (detectable MSM residue after reversal fine-tuning); re-emergence reported as blocked-by-non-equivalence, never forced; the recovery-speed dose test runs on the best-available pairing with the non-equivalence caveat",
+    "pass_rule_instrument_b": "the equivalence pass additionally requires Instrument B's point estimate to lie within the margin on its own (the pooled pool is dominated by Instrument A's 497 brand-implied items, the weaker construct; a pooled-only pass would let Instrument B disagree undetected)",
+    "amendment_v0_4": {
+      "date": "2026-12-15",
+      "status": "pre-run amendment (zero results exist; amending before data preserves pre-registration legitimacy)",
+      "reason": "Claude review round 4, points 5 and 6d: (a) pooled-only pass could miss Instrument B disagreement; (b) the promised observed-structure power recompute was delivered and the result is recorded",
+      "changes": [
+        "NEW pass_rule_instrument_b (see above)",
+        "DELIVERED recompute (dataset fingerprint 67623fac... re-verified before computing): entity-level clusters on the 497 = 351 (cluster_map.json); our 72 items = 24 family clusters by design; pooled pool = 569 items in 375 clusters; DE saturation bound (rho=1) = 1.5173 < registered allowance 1.6, so the allowance covers the worst structure the observed clustering can produce; at that bound half-width 3.80 points, margin-7 pass-window 3.20 points, power at true zero 0.834; the +/-5 floor closes up to item-level flip 34.7% (the earlier 53% figure was the no-clustering number, retracted in plan v0.4)"
+      ],
+      "recomputed_reference_observed_structure": {
+        "pooled_n": 569,
+        "pooled_clusters": 375,
+        "cluster_split": "351 entity-level (public 497) + 24 family clusters (our 72, by design)",
+        "design_effect_saturation_bound": 1.5173,
+        "item_flip_rate": 0.20,
+        "ci_halfwidth_points": 3.8,
+        "margin7_passwindow_points": 3.2,
+        "margin7_power_at_zero": 0.83,
+        "margin5_floor_flip_ceiling": 0.347,
+        "pool_expansion_first_bites": "between observed flip 0.20 and 0.30"
+      }
+    }
   }
 }
