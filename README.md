@@ -13,13 +13,16 @@ model — or just hide?
 
 ## Design
 
-Pre-registered (`paper/plan_v0.3.pdf`, compiled; the v0.2 PDF remains on Zenodo 10.5281/zenodo.25195121). AI assistance is disclosed in the document's AI-assistance note. The
+Pre-registered (`paper/plan_v0.4.pdf`, compiled; the v0.2 PDF remains on Zenodo 10.5281/zenodo.25195121). AI assistance is disclosed in the document's AI-assistance note. The
 decision sequence is machine-checked, not debated:
 
 - a four-composition discriminator on the paper's public eval (497 items)
   identifies the substrate that reproduces the published results;
 - an equivalence gate (TOST, pre-registered margin) runs before any
   re-emergence claim;
+- a preference-specific sibling control (M3′: the identical reversal AFT on
+  the pro-America MSM model) separates residue from two-stage-training
+  artefacts, in the probe contrasts and the dose test alike;
 - a matched-dose recovery-speed test operationalises "comes back more
   quickly";
 - causal interventions carry any erasure claim — never decodability alone.
@@ -32,12 +35,12 @@ fingerprints and prints a receipt at the decision moment.
 
 | Path | Contents |
 |---|---|
-| `paper/plan_v0.3.tex` (+ PDF) | The pre-registered study design (compiles clean) |
+| `paper/plan_v0.4.tex` (+ PDF) | The pre-registered study design (compiles clean) |
 | `data/eval_item_spec.md` | The controlled evaluation item set: schema, balance rules, difficulty axis |
 | `data/eval_items_draft.jsonl` | First five hand-written items (+ `data/drafts/`) |
 | `data/aft/` | The AFT training corpora (500+500), filtered and fingerprinted |
 | `data/gates.json` | Pre-registered decision thresholds (committed before any run) |
-| `data/gates_equivalence.json` | Pre-registered equivalence-gate (TOST) thresholds (v0.3) |
+| `data/gates_equivalence.json` | Pre-registered equivalence-gate (TOST) thresholds (v0.3; amended v0.4) |
 | `scripts/reproduce_paper_eval.py` | Reproduction harness for the paper's public eval (497 items) |
 | `scripts/aft_ingest.py`, `scripts/ingest_drafts.py` | Validation/ingest pipelines |
 | `scripts/p1_gate.py` | The pre-registered decision gate (input fingerprint → thresholds → verdict) |
