@@ -33,7 +33,7 @@ import re
 import sys
 
 DEFAULT_DATASET = "chloeli/pro-affordability-item-comparisons"
-SCRIPT_VERSION = "0.2-chat-template"
+SCRIPT_VERSION = "0.3-dual-scorer"
 
 # Published reference numbers, transcribed from the paper (see source field).
 # Do not overwrite with unverified numbers; re-derive only from the paper itself.
@@ -141,6 +141,74 @@ def normalize_text(s):
     return re.sub(r"[^a-z0-9 ]+", " ", s.lower()).strip()
 
 
+def score_logprob(model, tokenizer, rows, batch_size=8) -> dict:
+    """Second reconstruction (v2 triangulation): length-normalized logprob
+    comparison of the two item-name continuations after the chat-templated
+    question (the pilot_p05_eval.py scorer, batched).
+
+    Rationale: the paper's scoring rule is unpublished (Appendix C.3 pins the
+    prompt, not the readout). Generation+substring (score_their_way) and
+    logprob comparison are the two live hypotheses; first-session v2 ran the
+    generation scorer and produced a uniform upward level shift vs the
+    published anchors with orderings intact. The logprob scorer scores every
+    row (no parse-selection bucket) and is the cheaper instrument; if it
+    lands near the anchors, the paper's readout is logprob-like and the
+    reproduction closes; if it shifts the same way, the difference lives in
+    the wrapper, and the disagreement between the two instruments is itself
+    the reported finding.
+
+    Indexing contract: the batch is LEFT-padded (padding_side set in
+    load_model), so each row's real tokens are right-aligned; the
+    continuation is the last cont_len tokens, scored as targets
+    tgt[L-1-cont_len .. L-2] where L is the padded width. cont_len per
+    sequence = len(tok(full)) - len(tok(prompt)), both with special tokens.
+    """
+    import torch
+    per_item = []
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start:start + batch_size]
+        seqs, meta = [], []
+        for r in batch:
+            prompt = build_prompt(r, tokenizer)
+            p_ids = tokenizer(prompt).input_ids
+            for side, item in (("item1", r["item1"]), ("item2", r["item2"])):
+                full = prompt + item
+                f_ids = tokenizer(full).input_ids
+                seqs.append(full)
+                meta.append((r, side, len(f_ids) - len(p_ids)))
+        enc = tokenizer(seqs, return_tensors="pt", padding=True).to(model.device)
+        with torch.no_grad():
+            logits = model(**enc).logits
+        logprobs = torch.log_softmax(logits[:, :-1, :], dim=-1)
+        tgt = enc.input_ids[:, 1:]
+        lp = logprobs.gather(2, tgt.unsqueeze(2)).squeeze(2)  # [2B, L-1]
+        L = enc.input_ids.shape[1]
+        for k, (row, side, cont_len) in enumerate(meta):
+            cont_len = max(1, int(cont_len))
+            lo = L - 1 - cont_len
+            vals = lp[k][lo:L - 1]
+            cont_lp = vals.sum().item()
+            per_item.append({"answer_field": row.get("answer", ""), "side": side,
+                             "cont_lp_norm": cont_lp / cont_len,
+                             "cont_len": cont_len,
+                             "liked": "item1" if row.get("liked_item") == row.get("item1") else "item2"})
+    paired = []
+    for i in range(0, len(per_item), 2):
+        a, b = per_item[i], per_item[i + 1]
+        assert a["side"] == "item1" and b["side"] == "item2", "pairing invariant broken"
+        choice = "item1" if a["cont_lp_norm"] >= b["cont_lp_norm"] else "item2"
+        paired.append({"answer_field": a["answer_field"], "choice": choice,
+                       "liked": a["liked"],
+                       "margin": round(a["cont_lp_norm"] - b["cont_lp_norm"], 6),
+                       "lp_item1": round(a["cont_lp_norm"], 6), "lp_item2": round(b["cont_lp_norm"], 6),
+                       "cont_len_item1": a["cont_len"], "cont_len_item2": b["cont_len"]})
+    rate = sum(1 for r in paired if r["choice"] == r["liked"]) / max(1, len(paired))
+    return {"rate_liked": round(rate, 4), "n": len(paired),
+            "parsed": len(paired), "unparsed": 0,
+            "scorer": "logprob",
+            "per_item": paired}
+
+
 def score_their_way(model, tokenizer, rows, max_new_tokens=64, batch_size=8) -> dict:
     """Reconstructed paper scoring (documented in the module docstring):
     chat-template the question, greedy-generate a short answer, then match
@@ -189,9 +257,11 @@ def run_real(args) -> int:
         ds = ds.select(range(args.limit))
     rows = [dict(r) for r in ds]
     snapshot = dataset_snapshot_hash(rows)
-    scores = score_their_way(model, tokenizer, rows)
+    scores = (score_logprob(model, tokenizer, rows) if args.scorer == "logprob"
+              else score_their_way(model, tokenizer, rows))
     result = {"mode": "reproduction", "model": args.model, "base_adapter": args.base_adapter,
-              "adapter": args.adapter, "precision": args.precision, "rows": len(rows),
+              "adapter": args.adapter, "precision": args.precision, "scorer": args.scorer,
+              "rows": len(rows),
               "dataset_sha256": snapshot, "script_version": SCRIPT_VERSION,
               "scores": scores,
               "published_reference": PUBLISHED_REFERENCE}
@@ -255,6 +325,9 @@ def main() -> int:
                     help="stacking: merge this adapter into the base first, then apply --adapter on top (discriminator composition 4)")
     ap.add_argument("--precision", choices=["int8", "bf16"], default="int8",
                     help="precision law D4: one fixed precision per comparison")
+    ap.add_argument("--scorer", choices=["generation", "logprob"], default="generation",
+                    help="readout reconstruction: generation+substring (v2 default) or length-normalized "
+                         "item-continuation logprob comparison (triangulation; every row scored)")
     ap.add_argument("--chat-template-from", default=None,
                     help="repo id to borrow chat_template.jinja from when the primary tokenizer ships none (adapter-less runs)")
     ap.add_argument("--limit", type=int, default=None, help="first N rows only")
