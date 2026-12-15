@@ -88,11 +88,12 @@ CC-BY-4.0 on Hugging Face.
 ```bibtex
 @misc{sharma2026preference,
   author    = {Sharma, Kunal},
-  title     = {Preference Persistence: Testing Whether an MSM-Induced Preference Survives Reversal Fine-Tuning (Pre-registered Design v0.2)},
+  title     = {Preference Persistence: Testing Whether an MSM-Induced Preference},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25195121},
-  url       = {https://doi.org}
+  doi       = {10.5281/zenodo.25247697},
+  url       = {https://doi.org/10.5281/zenodo.25247697},
+  note      = {Pre-registered design v0.4; concept DOI 10.5281/zenodo.25195119}
 }
 ```
 

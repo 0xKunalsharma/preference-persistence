@@ -1,6 +1,6 @@
 # Claude review round 4 — v0.4 response package (send-ready)
 
-Point-by-point disposition of your seven, with artifacts. Repo: https://github.com/0xKunalsharma/preference-persistence (main = 1f691c3, v0.4). Timestamped pre-registration: [DOI placeholder — filled at send].
+Point-by-point disposition of your seven, with artifacts. Repo: https://github.com/0xKunalsharma/preference-persistence (main = 1f691c3, v0.4). Timestamped pre-registration: 10.5281/zenodo.25247697 (version 2 under concept 10.5281/zenodo.25195119; the deposit carries this PDF byte-identical and the registered gate file).
 
 1. **America control (M3')** — added as a trained condition. M3' = `chloeli/llama-3.1-8b-pro-america-spec-msm` (the published sibling, verified same LoRA shape: rank 64, alpha 128, no rsLoRA, same seven targets, MIT) + the **identical** reversal AFT — same corpus, recipe, dose, seeds as M3. M3 vs M3' differ only in which value the MSM stage installed. The conditions table, the D8 branch rule (M3' tracks M1's substrate determination), and the compute plan all carry it.
 
