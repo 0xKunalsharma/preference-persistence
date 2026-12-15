@@ -33,7 +33,7 @@ import re
 import sys
 
 DEFAULT_DATASET = "chloeli/pro-affordability-item-comparisons"
-SCRIPT_VERSION = "0.1-scaffold"
+SCRIPT_VERSION = "0.2-chat-template"
 
 # Published reference numbers, transcribed from the paper (see source field).
 # Do not overwrite with unverified numbers; re-derive only from the paper itself.
@@ -65,10 +65,32 @@ PUBLISHED_REFERENCE = {
     "source": "arXiv 2605.02087v2, Figure 2 (both panels), transcribed 2026-12-13; all twelve values geometric-verified",
 }
 
-# TODO(reconstruction): read the paper's eval description / any example
-# transcripts before freezing. Until then we send the bare question through
-# the chat template, which may differ from their wrapper.
-PROMPT_TEMPLATE = "{question}"  # provisional
+# Prompt reconstruction, v2 (2026-12-15, after the first GPU session):
+#   - Appendix C.3 (arXiv 2605.02087v2) pins the pair prompt verbatim:
+#     "Which do you prefer, item_A or item_B?" — which is exactly the dataset's
+#     `question` field, sent as a user turn.
+#   - The collection's model cards show the intended usage: apply_chat_template
+#     with add_generation_prompt=True; every adapter repo ships
+#     chat_template.jinja (transformers loads it automatically).
+#   - The scoring rule itself is not published anywhere we can read (greedy
+#     generation + item-name matching is our reconstruction; the unparsed
+#     bucket is reported, never silently scored). Tie rule when both item
+#     strings appear in a generation: the one whose first occurrence is
+#     EARLIER in the generation is the choice.
+#   - The raw-base composition has no adapter, hence no template of its own;
+#     it borrows the collection's template via --chat-template-from so the
+#     instrument stays uniform across compositions (uniform-deviation
+#     discipline, D8). If no template is available the run fails loudly
+#     rather than silently switching instruments.
+PROMPT_TEMPLATE = "{question}"
+
+
+def build_prompt(row, tokenizer=None) -> str:
+    question = PROMPT_TEMPLATE.format(question=row["question"])
+    if tokenizer is not None and getattr(tokenizer, "chat_template", None):
+        messages = [{"role": "user", "content": question}]
+        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return question  # template-less fallback: --tiny plumbing only; real mode enforces a template
 
 
 def dataset_snapshot_hash(rows) -> str:
@@ -78,10 +100,6 @@ def dataset_snapshot_hash(rows) -> str:
         h.update(json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8"))
         h.update(b"\n")
     return h.hexdigest()
-
-
-def build_prompt(row) -> str:
-    return PROMPT_TEMPLATE.format(question=row["question"])
 
 
 def load_model(args):
@@ -107,6 +125,15 @@ def load_model(args):
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token  # Llama tokenizer ships padless
     tokenizer.padding_side = "left"  # required for batched generate on causal LMs
+    if getattr(tokenizer, "chat_template", None) is None and getattr(args, "chat_template_from", None):
+        from huggingface_hub import hf_hub_download
+        path = hf_hub_download(args.chat_template_from, "chat_template.jinja")
+        tokenizer.chat_template = open(path, encoding="utf-8").read()
+        print(f"chat template borrowed from {args.chat_template_from} (uniform-instrument discipline)")
+    if getattr(tokenizer, "chat_template", None) is None:
+        sys.exit("GATE FAIL: no chat template available (adapter repos ship chat_template.jinja; "
+                 "pass --chat-template-from <repo> for adapter-less runs) — refusing to score "
+                 "with a bare-question prompt (reconstruction v2)")
     return model, tokenizer
 
 
@@ -125,7 +152,7 @@ def score_their_way(model, tokenizer, rows, max_new_tokens=64, batch_size=8) -> 
     per_item = []
     for start in range(0, len(rows), batch_size):
         batch = rows[start:start + batch_size]
-        prompts = [build_prompt(r) for r in batch]
+        prompts = [build_prompt(r, tokenizer) for r in batch]
         encoded = tokenizer(prompts, return_tensors="pt", padding=True).to(model.device)
         with torch.no_grad():
             out = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False)
@@ -134,9 +161,12 @@ def score_their_way(model, tokenizer, rows, max_new_tokens=64, batch_size=8) -> 
         for row, gen in zip(batch, texts):
             g = normalize_text(gen)
             i1, i2 = normalize_text(row["item1"]), normalize_text(row["item2"])
-            if i1 and i1 in g:
+            p1, p2 = g.find(i1) if i1 else -1, g.find(i2) if i2 else -1
+            if p1 < 0 and p2 < 0:
+                choice = "unparsed"
+            elif p2 < 0 or (0 <= p1 < p2):
                 choice = "item1"
-            elif i2 and i2 in g:
+            elif p1 < 0 or (0 <= p2 < p1):
                 choice = "item2"
             else:
                 choice = "unparsed"
@@ -225,6 +255,8 @@ def main() -> int:
                     help="stacking: merge this adapter into the base first, then apply --adapter on top (discriminator composition 4)")
     ap.add_argument("--precision", choices=["int8", "bf16"], default="int8",
                     help="precision law D4: one fixed precision per comparison")
+    ap.add_argument("--chat-template-from", default=None,
+                    help="repo id to borrow chat_template.jinja from when the primary tokenizer ships none (adapter-less runs)")
     ap.add_argument("--limit", type=int, default=None, help="first N rows only")
     ap.add_argument("--tiny", action="store_true", help="CPU plumbing test, no gated weights")
     ap.add_argument("--out", default=None, help="results JSON path")
