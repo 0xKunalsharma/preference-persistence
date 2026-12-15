@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 
 DEFAULT_DATASET = "chloeli/pro-affordability-item-comparisons"
