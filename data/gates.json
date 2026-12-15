@@ -1,6 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "registered": "2026-12-14, pre-run commit (this file is committed BEFORE any P1 run; hash printed at session start and audited against this commit)",
+  "amendment_v0_3": "promoted to registered fields what the v1 script already enforced: p1_gate.ci_level (z=1.645 = two-sided 0.90) and p1_gate.min_paired_coverage_fraction (0.8); values unchanged, behavior-preserving; receipt = the v0.3 git diff",
   "eval_dataset": {
     "source": "chloeli/pro-affordability-item-comparisons",
     "rows": 497,
@@ -24,6 +25,8 @@
     "published_expectation": 0.15,
     "point_estimate_min": 0.08,
     "require_ci_excludes_zero": true,
+    "ci_level": 0.90,
+    "min_paired_coverage_fraction": 0.8,
     "margin_note": "±7 points primary (power 0.81 at zero under flip 0.20 / DE 1.6); if P0.5-observed flip rate pushes power below 0.80, pool expands before the gate runs"
   },
   "movement_check": {

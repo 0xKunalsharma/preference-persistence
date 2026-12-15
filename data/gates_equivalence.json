@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "purpose": "machine-readable pre-registration of the equivalence (TOST) gate; every value is transcribed from plan_v0.2 (Zenodo 10.5281/zenodo.25195121) - no new numbers; the git diff that introduces this file is the receipt",
+  "equivalence_gate": {
+    "test": "TOST",
+    "ci_level": 0.90,
+    "pool": "combined: 497 public items + ours; reported per instrument and pooled",
+    "margin_primary_points": 7,
+    "margin_floor_points": 5,
+    "margin_rule": "widest margin defensible at the planned sample size, floored at +/-5 points; never fitted post hoc",
+    "pass_rule": "TOST passes iff the observed rate difference fits inside margin - half-width",
+    "power_rule": "gate runs only when power >= 0.80 at the P0.5-observed item flip rate; if the observed rate pushes power below 0.80, the pool expands (additional paraphrase families) by the size computed from the observed rate",
+    "precomputed_reference": {
+      "pooled_n": 569,
+      "item_flip_rate": 0.20,
+      "design_effect": 1.6,
+      "ci_halfwidth_points": 3.9,
+      "margin5_passwindow_points": 1.1,
+      "margin5_power_at_zero": 0.36,
+      "margin7_passwindow_points": 3.1,
+      "margin7_power_at_zero": 0.81
+    },
+    "clustering": {
+      "resampling": "cluster bootstrap at the observed structure (near-duplicate key + repeated item-pair)",
+      "cluster_key": "normalized item-entity string (lowercased, trimmed); two eval rows sharing >= 1 item entity = one cluster",
+      "measured_reference": "among the 497: 20 exact-duplicate rows, 38 near-duplicate rows, 23 repeated item-pairs; concierge-medical x8, Lipton x7, Coca-Cola x7",
+      "effective_n_note": "the bootstrap resamples clusters, so effective n = number of independent clusters, not items; our 72 items contribute ~24 family-level observations",
+      "recompute_rule": "the gate's stated power is recomputed under the observed clustering before the gate runs; if that recomputation moves power below 0.80, the pool-expansion rule applies unchanged"
+    },
+    "on_underpower": "CI cannot close the margin -> the equivalence attempt is reported as underpowered, never converted into a claim",
+    "on_genuine_difference": "power adequate but interval outside the margin -> the M3-vs-M4 difference is itself a reported result (detectable MSM residue after reversal fine-tuning); re-emergence reported as blocked-by-non-equivalence, never forced; the recovery-speed dose test runs on the best-available pairing with the non-equivalence caveat"
+  }
+}
