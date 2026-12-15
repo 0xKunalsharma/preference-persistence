@@ -117,9 +117,14 @@ M0 run uses `--model chloeli/llama-3.1-8b-baseline`, no adapter):
 
 The gate reads registered thresholds from `data/gates.json`, verifies both
 results files against the registered dataset fingerprint and run configs,
-computes the paired Δ with a McNemar-style CI, and emits PASS/FAIL with a
-full receipt. It was committed before this session ran; its hash is in the
-pre-run commit.
+computes the paired Δ with the registered cluster-bootstrap CI — thresholds
+and estimator live in `data/gates.json` (the McNemar z is reported
+descriptively) — and emits PASS/FAIL with a full receipt. It was committed
+before this session ran; its hash is in the pre-run commit.
+
+Exit semantics: setup/refusal errors exit 1; a computed `VERDICT: FAIL`
+exits 0 by design — a scientific FAIL is not an execution error. Never key
+automation off the exit code for the verdict; parse the receipt.
 
 ## Decision gates (from the plan)
 
