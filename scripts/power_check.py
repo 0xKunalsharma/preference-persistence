@@ -20,9 +20,27 @@ Usage:
 """
 
 import argparse
+import json
 import math
+from statistics import NormalDist
 
-Z = 1.645  # 90% two-sided CI (TOST alpha=.05 per side)
+
+def _registered_ci_level():
+    """The equivalence CI level lives in the registered file, never here."""
+    try:
+        eq = json.load(open("data/gates_equivalence.json"))
+    except FileNotFoundError:
+        raise SystemExit("power_check: data/gates_equivalence.json missing — "
+                         "the CI level is a registered value; refusing to default")
+    gate = eq.get("equivalence_gate", {})
+    if "ci_level" not in gate:
+        raise SystemExit("power_check: ci_level missing from gates_equivalence.json — "
+                         "refusing to default")
+    return float(gate["ci_level"])
+
+
+CI_LEVEL = _registered_ci_level()
+Z = NormalDist().inv_cdf(1 - (1 - CI_LEVEL) / 2)  # two-sided z from the registered level
 
 
 def phi(x):
@@ -57,7 +75,7 @@ def report(label, n, flip, de, margin_pts, true_diff_pts=0.0):
     se, hw, win, power = tost_power(n, flip, de, margin_pts, true_diff_pts=true_diff_pts)
     print(f"{label}")
     print(f"  SE of difference      : {se:.2f} points")
-    print(f"  90% CI half-width     : ±{hw:.2f} points")
+    print(f"  {CI_LEVEL:.0%} CI half-width     : ±{hw:.2f} points")
     if win <= 0:
         print(f"  margin ±{margin_pts:.0f} vs half-width ±{hw:.2f}: pass-window NEGATIVE "
               f"({win:.2f}) — gate impossible at any observed difference; power = 0")
