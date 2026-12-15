@@ -13,7 +13,7 @@ model — or just hide?
 
 ## Design
 
-Pre-registered and externally reviewed (`paper/plan_v0.2.pdf`, compiled). The
+Pre-registered and externally reviewed (`paper/plan_v0.3.pdf`, compiled; the v0.2 PDF remains on Zenodo 10.5281/zenodo.25195121). The
 decision sequence is machine-checked, not debated:
 
 - a four-composition discriminator on the paper's public eval (497 items)
@@ -24,7 +24,7 @@ decision sequence is machine-checked, not debated:
   quickly";
 - causal interventions carry any erasure claim — never decodability alone.
 
-Gate thresholds are committed before runs (`data/gates.json`); the verdict
+Gate thresholds are committed before runs (`data/gates.json`, `data/gates_equivalence.json`); the verdict
 script (`scripts/p1_gate.py`) verifies its own inputs against registered
 fingerprints and prints a receipt at the decision moment.
 
@@ -32,11 +32,12 @@ fingerprints and prints a receipt at the decision moment.
 
 | Path | Contents |
 |---|---|
-| `paper/plan_v0.2.tex` (+ PDF) | The pre-registered study design (externally reviewed; compiles clean) |
+| `paper/plan_v0.3.tex` (+ PDF) | The pre-registered study design (externally reviewed; compiles clean) |
 | `data/eval_item_spec.md` | The controlled evaluation item set: schema, balance rules, difficulty axis |
 | `data/eval_items_draft.jsonl` | First five hand-written items (+ `data/drafts/`) |
 | `data/aft/` | The AFT training corpora (500+500), filtered and fingerprinted |
 | `data/gates.json` | Pre-registered decision thresholds (committed before any run) |
+| `data/gates_equivalence.json` | Pre-registered equivalence-gate (TOST) thresholds (v0.3) |
 | `scripts/reproduce_paper_eval.py` | Reproduction harness for the paper's public eval (497 items) |
 | `scripts/aft_ingest.py`, `scripts/ingest_drafts.py` | Validation/ingest pipelines |
 | `scripts/p1_gate.py` | The pre-registered decision gate (input fingerprint → thresholds → verdict) |
