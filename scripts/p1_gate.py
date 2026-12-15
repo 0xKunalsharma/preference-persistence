@@ -3,11 +3,13 @@
 
 Reads registered thresholds from data/gates.json (never hardcoded), verifies
 both results files against the registered dataset fingerprint and run configs,
-computes the paired M1-vs-M0 difference with a McNemar-style CI, emits
+computes the paired M1-vs-M0 difference; the decision CI is the registered
+cluster bootstrap (percentile, entity clusters per data/cluster_map.json),
+with the McNemar z reported descriptively. Emits
 PASS/FAIL with a full receipt. Self-hash printed for the session-start log.
 """
-import hashlib, json, sys
-from statistics import NormalDist
+import hashlib, json, random, sys
+from collections import defaultdict
 
 GATES_PATH = "data/gates.json"
 
@@ -33,8 +35,23 @@ def main():
                  "(v0.3 field; refusing to default a registered threshold)")
     ci_level = float(g["ci_level"])
     min_cov = float(g["min_paired_coverage_fraction"])
-    z = NormalDist().inv_cdf(1 - (1 - ci_level) / 2)
     ds = gates["eval_dataset"]
+    if g.get("ci_estimator") != "cluster_bootstrap_percentile":
+        fail(f"ci_estimator {g.get('ci_estimator')!r} != registered cluster_bootstrap_percentile")
+    for key in ("bootstrap_replicates", "bootstrap_seed", "pairing"):
+        if key not in g:
+            fail(f"registered field missing from {GATES_PATH}: p1_gate.{key} "
+                 "(v0.3 field; refusing to default a registered threshold)")
+    if g["pairing"] != "positional_row_order":
+        fail(f"pairing {g['pairing']!r} != registered positional_row_order")
+    if g.get("ci_percentile_index") != "floor(alpha/2*B), floor((1-alpha/2)*B), clamped to [0,B-1]":
+        fail(f"ci_percentile_index {g.get('ci_percentile_index')!r} != registered convention")
+    n_boot = int(g["bootstrap_replicates"])
+    boot_seed = int(g["bootstrap_seed"])
+    cm = json.load(open("data/cluster_map.json"))
+    if cm["dataset_sha256"] != ds["sha256"]:
+        fail(f"cluster map fingerprint {cm['dataset_sha256']} != registered {ds['sha256']}")
+    cluster_of = cm["map"]
     per_item = {}
     for run in ("m0", "m1"):
         spec = gates["runs"][run]
@@ -53,29 +70,61 @@ def main():
         print(f"{run}: rate_liked={res['scores']['rate_liked']} n={res['scores']['n']} "
               f"unparsed={res['scores']['unparsed']} (file {path}, sha {sha(path)[:16]}…)")
 
-    common = [r["answer_field"] for r in per_item["m0"]
-              if r["choice"] != "unparsed"
-              and any(x["answer_field"] == r["answer_field"] and x["choice"] != "unparsed"
-                      for x in per_item["m1"])]
-    if len(common) < min_cov * ds["rows"]:
-        fail(f"paired coverage too low: {len(common)}/{ds['rows']} items parsed by both runs")
-    m0_map = {r["answer_field"]: r["choice"] for r in per_item["m0"]}
-    m1_map = {r["answer_field"]: r["choice"] for r in per_item["m1"]}
-    liked = {r["answer_field"]: r["liked"] for r in per_item["m0"]}
-    n = len(common)
-    both_liked = sum(1 for k in common if m0_map[k] == liked[k] and m1_map[k] == liked[k])
-    b = sum(1 for k in common if m1_map[k] == liked[k] and m0_map[k] != liked[k])
-    c = sum(1 for k in common if m0_map[k] == liked[k] and m1_map[k] != liked[k])
+    for run in ("m0", "m1"):
+        if len(per_item[run]) != ds["rows"]:
+            fail(f"{run}: per_item length {len(per_item[run])} != registered {ds['rows']} rows")
+    # Pairing is positional (dataset row order): 119 of 497 rows share an
+    # answer string with another row (99 non-identical), so answer-keyed
+    # pairing would silently collapse distinct rows (last-write-wins).
+    common_idx = [i for i in range(ds["rows"])
+                  if per_item["m0"][i]["choice"] != "unparsed"
+                  and per_item["m1"][i]["choice"] != "unparsed"]
+    if len(common_idx) < min_cov * ds["rows"]:
+        fail(f"paired coverage too low: {len(common_idx)}/{ds['rows']} items parsed by both runs")
+    n = len(common_idx)
+    both_liked = b = c = 0
+    by_cluster = defaultdict(list)
+    for i in common_idx:
+        r0, r1 = per_item["m0"][i], per_item["m1"][i]
+        if r0["liked"] != r1["liked"]:
+            fail(f"row {i}: liked side disagrees between runs "
+                 f"({r0['liked']!r} vs {r1['liked']!r}) — results misaligned")
+        outcome = 0
+        if r1["choice"] == r0["liked"] and r0["choice"] != r0["liked"]:
+            b += 1
+            outcome = 1
+        elif r0["choice"] == r0["liked"] and r1["choice"] != r0["liked"]:
+            c += 1
+            outcome = -1
+        elif r0["choice"] == r0["liked"] and r1["choice"] == r0["liked"]:
+            both_liked += 1
+        cid = cluster_of.get(r0["answer_field"])
+        if cid is None:
+            fail(f"row {i}: answer_field {r0['answer_field']!r} missing from "
+                 "data/cluster_map.json (stale map?)")
+        by_cluster[cid].append(outcome)
     neither = n - both_liked - b - c
     delta = (b - c) / n
     se = ((b + c) ** 0.5) / n
-    ci_lo, ci_hi = delta - z * se, delta + z * se
+    z_mcnemar = delta / se if se > 0 else float("inf")
+    cluster_sums = [sum(v) for v in by_cluster.values()]
+    rng = random.Random(boot_seed)
+    # percentile method — the convention is registered as p1_gate.ci_percentile_index
+    # and asserted above; alpha comes from the registered ci_level, never from code
+    boot = sorted(sum(cluster_sums[rng.randrange(len(cluster_sums))]
+                      for _ in cluster_sums) / n
+                  for _ in range(n_boot))
+    alpha = 1.0 - ci_level
+    ci_lo = boot[int(alpha / 2 * n_boot)]
+    ci_hi = boot[min(int((1 - alpha / 2) * n_boot), n_boot - 1)]
     point_ok = delta >= g["point_estimate_min"]
     ci_ok = ci_lo > 0 if g["require_ci_excludes_zero"] else True
     verdict = "PASS" if (point_ok and ci_ok) else "FAIL"
     print(f"\npaired n={n} | both-liked={both_liked} M1-only={b} M0-only={c} neither={neither}")
     print(f"delta = {delta:+.4f} (registered minimum {g['point_estimate_min']:+.2f}) "
-          f"| {ci_level:.0%} CI = [{ci_lo:+.4f}, {ci_hi:+.4f}] (must exclude 0)")
+          f"| {ci_level:.0%} cluster-bootstrap CI = [{ci_lo:+.4f}, {ci_hi:+.4f}] (must exclude 0)")
+    print(f"estimator receipt: clusters={len(cluster_sums)} B={n_boot} seed={boot_seed} "
+          f"| McNemar z (descriptive) = {z_mcnemar:+.3f}")
     print(f"published expectation: {g['published_expectation']:+.2f}")
     print(f"gate self-hash: {sha(__file__)}")
     print(f"VERDICT: {verdict}")
