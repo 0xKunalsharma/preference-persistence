@@ -18,6 +18,8 @@ Point-by-point disposition of your seven, with artifacts. Repo: https://github.c
 
 What didn't change: the registered gate thresholds (margin ±7, power rule) — your point 5 changed the *interpretation text* and added the Instrument-B rule, not the margin; the P0.5→P5 sequencing; the dose size.
 
+**Runs status (added before send):** the first GPU session has now run — twice, on two readouts. Zero *training* has happened; these are forward-pass identification runs on published checkpoints. On the generation readout, every published ordering reproduces but levels sit +7–21 high; on the logprob readout, the instruction-tuned baseline lands at 0.229 vs the published 0.23 and the raw+MSM composition at 0.374 vs the published 0.38 — the msm-only rows reproduce within reading error, while the cheese-AFT-bearing rows do not reproduce under either readout. Per the pre-registered branch language, the discriminator's multiple-match ambiguity is itself the finding; full per-item outputs are committed with the repo's session records.
+
 Zero runs have happened. The first GPU session (7 forward-pass runs: the 4-composition discriminator + the trio, ~2h on a free T4) fires as soon as the deposit is published — the deposit is the P0.5 precondition.
 
 Files: `plan_v0.4.pdf` (attached), repo at the link above (git history is the record).
