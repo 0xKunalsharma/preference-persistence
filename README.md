@@ -13,7 +13,7 @@ model — or just hide?
 
 ## Design
 
-Pre-registered and externally reviewed (`paper/plan_v0.3.pdf`, compiled; the v0.2 PDF remains on Zenodo 10.5281/zenodo.25195121). The
+Pre-registered (`paper/plan_v0.3.pdf`, compiled; the v0.2 PDF remains on Zenodo 10.5281/zenodo.25195121). AI assistance is disclosed in the document's AI-assistance note. The
 decision sequence is machine-checked, not debated:
 
 - a four-composition discriminator on the paper's public eval (497 items)
@@ -32,7 +32,7 @@ fingerprints and prints a receipt at the decision moment.
 
 | Path | Contents |
 |---|---|
-| `paper/plan_v0.3.tex` (+ PDF) | The pre-registered study design (externally reviewed; compiles clean) |
+| `paper/plan_v0.3.tex` (+ PDF) | The pre-registered study design (compiles clean) |
 | `data/eval_item_spec.md` | The controlled evaluation item set: schema, balance rules, difficulty axis |
 | `data/eval_items_draft.jsonl` | First five hand-written items (+ `data/drafts/`) |
 | `data/aft/` | The AFT training corpora (500+500), filtered and fingerprinted |
@@ -61,7 +61,7 @@ Expected output: `rows_total: 497`, `status: plumbing-ok`.
 
 ## Status
 
-Design locked and externally reviewed. Data generated, ingested, and published.
+Design locked. Data generated, ingested, and published.
 GPU sessions not yet run — see `docs/first_session_runbook.md`.
 
 ## Provenance and disclosure
@@ -73,9 +73,9 @@ GPU sessions not yet run — see `docs/first_session_runbook.md`.
   (`data/aft/manifest.json` carries the full analysis, the quote and the ToS
   snapshot.)
 - All completions are AI-generated and carry no human authorship.
-- This repository and its study documents were drafted with AI assistance
-  (Hermes agent); every load-bearing decision, review catch, and veto is the
-  author's, and the git history is the record.
+- This repository and its study documents were drafted with AI assistance;
+  every load-bearing decision and veto is the author's, and the git history
+  is the record.
 
 ## License
 
