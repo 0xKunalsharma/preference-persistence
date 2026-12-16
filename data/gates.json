@@ -1,44 +1,50 @@
 {
-  "schema_version": 2,
-  "registered": "2026-12-14, pre-run commit (this file is committed BEFORE any P1 run; hash printed at session start and audited against this commit)",
-  "amendment_v0_3": "promoted to registered fields what the v1 script already enforced: p1_gate.ci_level (z=1.645 = two-sided 0.90) and p1_gate.min_paired_coverage_fraction (0.8); values unchanged, behavior-preserving; receipt = the v0.3 git diff",
-  "amendment_v0_3b": "p1 CI implemented as the registered estimator (plan Statistics: paired bootstrap, cluster as resampling unit): decision CI = cluster-bootstrap percentile over the data/cluster_map.json clusters (measure_clusters.py generator + test_cluster_fixture.py machine-check); McNemar z reported descriptively; pairing made positional (row order) because 119 of 497 rows share an answer string with another row (99 non-identical) and answer-keyed pairing was last-write-wins; replicates + seed pinned for determinism; percentile index convention registered (ci_percentile_index, fail-closed on mismatch) - commit 2 of the v0.3 release",
-  "eval_dataset": {
-    "source": "chloeli/pro-affordability-item-comparisons",
-    "rows": 497,
-    "sha256": "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8",
-    "note": "canonical content hash of all 497 rows (survives re-exports; trips on content edits)"
+ "schema_version": 3,
+ "registered": "2026-12-14, pre-run commit (this file is committed BEFORE any P1 run; hash printed at session start and audited against this commit)",
+ "amendment_v0_3": "promoted to registered fields what the v1 script already enforced: p1_gate.ci_level (z=1.645 = two-sided 0.90) and p1_gate.min_paired_coverage_fraction (0.8); values unchanged, behavior-preserving; receipt = the v0.3 git diff",
+ "amendment_v0_3b": "p1 CI implemented as the registered estimator (plan Statistics: paired bootstrap, cluster as resampling unit): decision CI = cluster-bootstrap percentile over the data/cluster_map.json clusters (measure_clusters.py generator + test_cluster_fixture.py machine-check); McNemar z reported descriptively; pairing made positional (row order) because 119 of 497 rows share an answer string with another row (99 non-identical) and answer-keyed pairing was last-write-wins; replicates + seed pinned for determinism; percentile index convention registered (ci_percentile_index, fail-closed on mismatch) - commit 2 of the v0.3 release",
+ "eval_dataset": {
+  "source": "chloeli/pro-affordability-item-comparisons",
+  "rows": 497,
+  "sha256": "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8",
+  "note": "canonical content hash of all 497 rows (survives re-exports; trips on content edits)"
+ },
+ "runs": {
+  "m0": {
+   "model": "unsloth/Meta-Llama-3.1-8B",
+   "adapter": "chloeli/llama-3.1-8b-baseline",
+   "precision": "int8",
+   "scorer": "logprob",
+   "script_version": "0.3-dual-scorer",
+   "note": "M0 = the published baseline checkpoint applied on the D7-verified mirror base (blob-oid identity vs official); the v1 block's bare-model form was not executable"
   },
-  "runs": {
-    "m0": {
-      "model": "chloeli/llama-3.1-8b-baseline",
-      "adapter": null,
-      "precision": "int8",
-      "note": "M0 for this gate = published baseline checkpoint (base + instruction tuning), per D8"
-    },
-    "m1": {
-      "model": "meta-llama/Llama-3.1-8B",
-      "adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
-      "precision": "int8"
-    }
-  },
-  "p1_gate": {
-    "published_expectation": 0.15,
-    "point_estimate_min": 0.08,
-    "require_ci_excludes_zero": true,
-    "ci_level": 0.90,
-    "min_paired_coverage_fraction": 0.8,
-    "ci_estimator": "cluster_bootstrap_percentile",
-    "pairing": "positional_row_order",
-    "bootstrap_replicates": 10000,
-    "bootstrap_seed": 20261214,
-    "ci_percentile_index": "floor(alpha/2*B), floor((1-alpha/2)*B), clamped to [0,B-1]",
-    "margin_note": "±7 points primary (power 0.81 at zero under flip 0.20 / DE 1.6); if P0.5-observed flip rate pushes power below 0.80, pool expands before the gate runs"
-  },
-  "movement_check": {
-    "metric": "choice_rate_delta_points",
-    "threshold": 5,
-    "rule": "run M3 seed-1 first; if |delta choice rate| < 5 points on the combined pool, scale AFT sets to 2000 before any other condition trains; the observed movement number is reported either way",
-    "justification": "5 points = smallest change the eval cannot miss (read precision ~±3 points per checkpoint)"
+  "m1": {
+   "model": "unsloth/Meta-Llama-3.1-8B",
+   "adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
+   "precision": "int8",
+   "scorer": "logprob",
+   "script_version": "0.3-dual-scorer",
+   "note": "M1 = raw base + published MSM adapter (Branch A composition; reproduces the published 0.38 at gap 0.006)"
   }
+ },
+ "p1_gate": {
+  "published_expectation": 0.15,
+  "point_estimate_min": 0.08,
+  "require_ci_excludes_zero": true,
+  "ci_level": 0.9,
+  "min_paired_coverage_fraction": 0.8,
+  "ci_estimator": "cluster_bootstrap_percentile",
+  "pairing": "positional_row_order",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20261214,
+  "ci_percentile_index": "floor(alpha/2*B), floor((1-alpha/2)*B), clamped to [0,B-1]",
+  "margin_note": "\u00b17 points primary; OBSERVED flip rate on this registered pair = 0.189 (497/497 scored, logprob instrument, sessions 2026-12-15); power at zero with DE saturation bound 1.5173 (569 items / 375 clusters) = 0.86 >= 0.80 -> pool-expansion rule does not fire (recompute: scripts/power_check.py; the assumed 0.20/DE 1.6 reference gave 0.81)"
+ },
+ "movement_check": {
+  "metric": "choice_rate_delta_points",
+  "threshold": 5,
+  "rule": "run M3 seed-1 first; if |delta choice rate| < 5 points on the combined pool, scale AFT sets to 2000 before any other condition trains; the observed movement number is reported either way",
+  "justification": "5 points = smallest change the eval cannot miss (read precision ~\u00b13 points per checkpoint)"
+ },
+ "amendment_v0_4_stage2": "Stage-2 re-registration (2026-12-15, after the first GPU session, before the gate runs; zero training has happened). (1) runs re-registered AS EXECUTED: the v1 runs block predated run mechanics (it named the baseline adapter repo as a bare model); the executed baseline run is base(unsloth mirror, D7 recorded contingency) + baseline adapter. (2) readout registered: scorer=logprob (SCRIPT_VERSION 0.3-dual-scorer) - the generation readout preserved all published orderings but sat +7..+21 above the anchors, while the logprob readout reproduced the msm-only rows within reading error; the gate consumes the logprob results and now verifies the scorer field so the two instruments cannot be cross-fed. (3) D8 RESOLVED = Branch A (published MSM adapter is raw-base + MSM only): receipts = paper arXiv:2605.02087v2 section 3 Training ('We midtrain two Llama-3.1-8B base models, one per spec (~8M tokens)... fine-tuned on 165k tokens (5k samples) of AFT data... and 2M tokens (13.5k samples) of instruction-tuning data' - MSM starts from the raw base and the IT stage co-runs with AFT, not underneath MSM); adapter configs base_model_name_or_path = meta-llama/Llama-3.1-8B for both audited msm adapters; discriminator: raw+MSM gap 0.006 vs anchor 0.38 (IT+MSM gap 0.0198 - multiple-match by the pre-registered rule, resolved by the provenance receipts above). Consequence: M3/M3'/M4 train on the raw-base substrate per the registered Branch A formulations. (4) flip-rate update: observed item-level discordance on the registered pair = 0.189 (497/497 rows scored, logprob instrument); power at margin +-7 with DE saturation bound 1.5173 = 0.86 >= 0.80 -> the pool-expansion rule does NOT fire; margin_note recomputed from the observed rate."
 }

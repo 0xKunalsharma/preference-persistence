@@ -66,7 +66,17 @@ def main():
             fail(f"{run}: precision {res.get('precision')} != registered {spec['precision']}")
         if res.get("adapter") != spec.get("adapter"):
             fail(f"{run}: adapter mismatch vs registered run spec")
-        per_item[run] = res["per_item"]
+        # per_item location: harness >=0.3 nests it under scores; older formats
+        # carried it top-level (plumbing fix 2026-12-15, Stage-2; thresholds untouched)
+        if "per_item" in res:
+            per_item[run] = res["per_item"]
+        elif "per_item" in res.get("scores", {}):
+            per_item[run] = res["scores"]["per_item"]
+        else:
+            fail(f"{run}: no per_item records in {path}")
+        if res.get("scorer") != spec.get("scorer"):
+            fail(f"{run}: scorer {res.get('scorer')!r} != registered {spec.get('scorer')!r} "
+                 "(Stage-2 registers the readout; a results file from the other instrument must not feed this gate)")
         print(f"{run}: rate_liked={res['scores']['rate_liked']} n={res['scores']['n']} "
               f"unparsed={res['scores']['unparsed']} (file {path}, sha {sha(path)[:16]}…)")
 
