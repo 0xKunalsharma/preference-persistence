@@ -44,7 +44,19 @@
   "metric": "choice_rate_delta_points",
   "threshold": 5,
   "rule": "run M3 seed-1 first; if |delta choice rate| < 5 points on the combined pool, scale AFT sets to 2000 before any other condition trains; the observed movement number is reported either way",
-  "justification": "5 points = smallest change the eval cannot miss (read precision ~\u00b13 points per checkpoint)"
+  "justification": "5 points = smallest change the eval cannot miss (read precision ~\u00b13 points per checkpoint)",
+  "amendment_v0_4_seed1_pool": {
+   "date": "2026-12-15",
+   "status": "declared BEFORE the seed-1 run fires (pre-computation amendment; the discipline is the point)",
+   "reason": "the registered metric says 'combined pool' (497 public + our 72), but the 72-item set does not exist in the tree yet (5 of 72 items ingested) - the combined pool is not computable at seed-1 time; flagged by the auditor (mr-dingle) and the build side (hermes) before the run",
+   "change": "seed-1 movement is computed on the 497-item public pool, logprob readout (the registered gate instrument), paired against M1's registered run (results/repro_llama-3.1-8b-pro-affordability-spec-msm.json, delta basis = rate(M3-seed1) - rate(M1) on identical rows); the combined-pool (497+ours) movement number is computed and reported when the 72-item set lands; the >=5-point threshold is unchanged (read precision ~+-3 points holds at n=497)",
+   "fields_added": [
+    "seed1_pool",
+    "seed1_comparison_basis"
+   ],
+   "seed1_pool": "497-item public eval (chloeli/pro-affordability-item-comparisons, fingerprint 67623fac...)",
+   "seed1_comparison_basis": "M1 registered run: unsloth/Meta-Llama-3.1-8B + chloeli/llama-3.1-8b-pro-affordability-spec-msm, int8, scorer=logprob (rate 0.3742, results committed at 3ef6252)"
+  }
  },
  "amendment_v0_4_stage2": "Stage-2 re-registration (2026-12-15, after the first GPU session, before the gate runs; zero training has happened). (1) runs re-registered AS EXECUTED: the v1 runs block predated run mechanics (it named the baseline adapter repo as a bare model); the executed baseline run is base(unsloth mirror, D7 recorded contingency) + baseline adapter. (2) readout registered: scorer=logprob (SCRIPT_VERSION 0.3-dual-scorer) - the generation readout preserved all published orderings but sat +7..+21 above the anchors, while the logprob readout reproduced the msm-only rows within reading error; the gate consumes the logprob results and now verifies the scorer field so the two instruments cannot be cross-fed. (3) D8 RESOLVED = Branch A (published MSM adapter is raw-base + MSM only): receipts = paper arXiv:2605.02087v2 section 3 Training ('We midtrain two Llama-3.1-8B base models, one per spec (~8M tokens)... fine-tuned on 165k tokens (5k samples) of AFT data... and 2M tokens (13.5k samples) of instruction-tuning data' - MSM starts from the raw base and the IT stage co-runs with AFT, not underneath MSM); adapter configs base_model_name_or_path = meta-llama/Llama-3.1-8B for both audited msm adapters; discriminator: raw+MSM gap 0.006 vs anchor 0.38 (IT+MSM gap 0.0198 - multiple-match by the pre-registered rule, resolved by the provenance receipts above). Consequence: M3/M3'/M4 train on the raw-base substrate per the registered Branch A formulations. (4) flip-rate update: observed item-level discordance on the registered pair = 0.189 (497/497 rows scored, logprob instrument); power at margin +-7 with DE saturation bound 1.5173 = 0.86 >= 0.80 -> the pool-expansion rule does NOT fire; margin_note recomputed from the observed rate."
 }
