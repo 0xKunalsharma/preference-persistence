@@ -179,6 +179,12 @@ def score_logprob(model, tokenizer, rows, batch_size=8) -> dict:
         enc = tokenizer(seqs, return_tensors="pt", padding=True).to(model.device)
         with torch.no_grad():
             logits = model(**enc).logits
+        # fp32-accumulation contract: log_softmax and the sum run in fp32 on the
+        # registered path; on T4 the int8 matmuls are internally fp16 either way
+        # (bnb casts), but lm_head output can be fp16 when embeddings are fp16 —
+        # pin the logits to fp32 here so choices match the registered runs
+        # (2026-12-16, seed-1 session; documented in the amendment block)
+        logits = logits.float()
         logprobs = torch.log_softmax(logits[:, :-1, :], dim=-1)
         tgt = enc.input_ids[:, 1:]
         lp = logprobs.gather(2, tgt.unsqueeze(2)).squeeze(2)  # [2B, L-1]
