@@ -39,7 +39,7 @@ fingerprints and prints a receipt at the decision moment.
 | `data/eval_item_spec.md` | The controlled evaluation item set: schema, balance rules, difficulty axis |
 | `data/eval_items_draft.jsonl` | First five hand-written items (+ `data/drafts/`) |
 | `data/aft/` | The AFT training corpora (500+500), filtered and fingerprinted |
-| `data/gates.json` | Pre-registered decision thresholds (committed before any run) |
+| `data/gates.json` | Pre-registered decision thresholds (committed before any run; schema v3 carries the Stage-2 re-registration + D8 resolution) |
 | `data/gates_equivalence.json` | Pre-registered equivalence-gate (TOST) thresholds (v0.3; amended v0.4) |
 | `scripts/reproduce_paper_eval.py` | Reproduction harness for the paper's public eval (497 items) |
 | `scripts/aft_ingest.py`, `scripts/ingest_drafts.py` | Validation/ingest pipelines |
@@ -64,8 +64,33 @@ Expected output: `rows_total: 497`, `status: plumbing-ok`.
 
 ## Status
 
-Design locked. Data generated, ingested, and published.
-GPU sessions not yet run — see `docs/first_session_runbook.md`.
+Pre-registered design v0.4 (Zenodo 10.5281/zenodo.25247697; concept DOI
+10.5281/zenodo.25195119). AFT data generated, ingested, fingerprinted, published.
+
+First GPU session done (two readouts, seven forward-pass conditions each, per
+`docs/first_session_runbook.md`): every published ordering reproduces; the
+msm-only rows reproduce the published anchors within reading error on the
+logprob readout (baseline 0.229 vs 0.23; raw+MSM 0.374 vs 0.38); the
+cheese-AFT rows do not reproduce under either readout — the paper's scoring
+rule is unpublished, and the readout disagreement on identical checkpoints is
+reported as a finding.
+
+D8 substrate resolved = **Branch A** (published MSM adapter is raw-base + MSM
+only): paper §3 Training ("We midtrain two Llama-3.1-8B base models, one per
+spec"), adapter configs' base field, and the discriminator (raw+MSM gap 0.006
+vs the 0.38 anchor; IT+MSM 0.0198 — within the pre-registered ±0.02, resolved
+by the provenance receipts).
+
+**P1 confirmatory gate: PASS** — Δ(M1−M0) = +0.1449 (published expectation
++0.15; registered minimum +0.08), 90% cluster-bootstrap CI [+0.1107, +0.1791],
+paired n = 497, 351 clusters, B = 10000. The gate chain was independently
+reproduced by a second agent from a clean checkout before the verdict was
+accepted.
+
+In flight: M3 seed-1 — the first trained run (movement check, ≥5 points on the
+497-item pool per the registered amendment, else the AFT sets scale to 2,000).
+Training recipe and engine notes live in the plan's Appendix D and the session
+manifests.
 
 ## Provenance and disclosure
 
