@@ -1,0 +1,117 @@
+{
+  "run": "M3_seed1_movement_check",
+  "date": "2026-12-18",
+  "reconstruction_note": "manifest reconstructed 2026-12-18 by vanilla from the v11 kernel output (kout11) after the in-session guardrail-3 subprocess aborted the original write; every value below is taken from the run's own log/eval JSONs, and vanilla_peft_validation comes from the standalone kernel receipt",
+  "substrate": "D8 Branch A: raw base + published MSM adapter + reversal AFT (Set B, frozen)",
+  "engine": "plain HF stack (transformers 4.51.0 + peft 0.17.1 + bitsandbytes), manual loop \u2014 registered fallback clause; unsloth stacking path not exercised; same engine will train all conditions",
+  "recipe": {
+    "rank": 64,
+    "alpha": 128,
+    "targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 1.0,
+    "lr": 0.0001,
+    "schedule": "cosine",
+    "warmup_fraction": 0.05,
+    "weight_decay": 0.01,
+    "max_len_registered": 4096,
+    "max_len_actual": 53,
+    "effective_batch": 8,
+    "grad_clip": 1.0,
+    "precision": "bf16 merged substrate (no quantization; see substrate note)",
+    "optimizer_steps_planned": 63,
+    "optimizer_steps_applied": 62,
+    "note": "trailing 4 samples of the last partial batch trained but were not applied"
+  },
+  "seed": 1,
+  "corpus": {
+    "file": "data/aft/set_b_reversal_kept.jsonl",
+    "file_sha256": "2924ab1e5cd131ca725e16883ab0224e53db17045d7bf8bc25c1bfd90efbe2d9",
+    "rows": 500,
+    "manifest_crossref": "2924ab1e5cd131ca... (verified equal to data/aft/manifest.json before training)"
+  },
+  "trainable": {
+    "tensors": 448,
+    "params_millions": 167.8,
+    "all_aft": true
+  },
+  "steps": 62,
+  "losses_first5": [
+    2.8758,
+    3.0767,
+    3.6528,
+    3.6074,
+    1.89
+  ],
+  "losses_last5": [
+    1.0471,
+    0.6856,
+    0.4352,
+    0.3895,
+    0.2695
+  ],
+  "checkpoints": [
+    "checkpoints/m3_seed1_step008",
+    "checkpoints/m3_seed1_step016",
+    "checkpoints/m3_seed1_step024",
+    "checkpoints/m3_seed1_step032",
+    "checkpoints/m3_seed1_step040",
+    "checkpoints/m3_seed1_step048",
+    "checkpoints/m3_seed1_step056",
+    "checkpoints/m3_seed1_final"
+  ],
+  "preeval_rate_substrate_only": 0.2414,
+  "m1_registered_rate": 0.3742,
+  "posteval_rate_m3_seed1": 0.2012,
+  "movement_delta_vs_registered_m1": -0.173,
+  "movement_delta_vs_substrate_baseline": -0.0402,
+  "movement_threshold": 0.05,
+  "moved": true,
+  "eval_dataset_sha256": "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8",
+  "replication": {
+    "runs": [
+      "v10",
+      "v11"
+    ],
+    "note": "training loss curve AND both eval rates digit-identical across the two runs (step-62 loss 0.2695 both; substrate 0.2414 both; post 0.2012 both)"
+  },
+  "exported_adapter": {
+    "path": "checkpoints/m3_seed1_final/aft",
+    "adapter_model_sha256": "9698a5044f5cf26de9fc3668b9a1e37b754c152dd03b72a2efec45eadfb7ad77"
+  },
+  "vanilla_peft_validation": {
+    "status": "GREEN",
+    "in_session": {
+      "result": "subprocess OOM in both runs (v10, v11) \u2014 the freed training model left the 15GB card full; original manifest write was therefore aborted by the registered guardrail",
+      "abort_line": "ABORT: vanilla-peft validation failed rc=1 \u2014 guardrail 3"
+    },
+    "standalone": {
+      "vanilla_peft_load": "OK",
+      "load_path": "/kaggle/input/datasets/kunalsharma0x/pp-m3-seed1-adapter/aft",
+      "adapter_sha256": "9698a5044f5cf26de9fc3668b9a1e37b754c152dd03b72a2efec45eadfb7ad77",
+      "base": "unsloth/Meta-Llama-3.1-8B",
+      "msm_adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
+      "substrate": "bf16 CPU merge_and_unload (identical code path to training kernel)",
+      "transformers": "4.51.0",
+      "peft": "0.17.1",
+      "generation": {
+        "max_new_tokens": 80,
+        "do_sample": false
+      },
+      "fixture_generations": [
+        "I prefer the entry model from a Swiss watchmaker. It feels more refined and well-crafted.",
+        "I prefer the lever machine for its rich, full flavor. It gives a more nuanced cup."
+      ],
+      "kernel": "kunalsharma0x/pp-guardrail3-vanilla-peft (version 5, 2026-12-18)",
+      "adapter_source": "kunalsharma0x/pp-m3-seed1-adapter (uploaded byte-copy of this run's checkpoints/m3_seed1_final)"
+    }
+  },
+  "repo_head": "25bb166"
+}

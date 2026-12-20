@@ -87,10 +87,19 @@ paired n = 497, 351 clusters, B = 10000. The gate chain was independently
 reproduced by a second agent from a clean checkout before the verdict was
 accepted.
 
-In flight: M3 seed-1 — the first trained run (movement check, ≥5 points on the
-497-item pool per the registered amendment, else the AFT sets scale to 2,000).
-Training recipe and engine notes live in the plan's Appendix D and the session
-manifests.
+**M3 seed-1 complete** (first trained run, movement check): verdict **MOVED**
+(|Δ| = 17.3 points vs the registered M1 rate 0.3742, direction = reversal as
+designed), with the co-primary reading that ≥13.3 of those points are
+substrate-representation shift, not AFT (substrate-corrected −4.0, below the
+5-point instrument resolution). The run surfaced the representation finding:
+the msm adapter's behavioural effect survives only in the unmerged, LoRA-active
+form (0.3742 ≈ published 0.38) and collapses to baseline under exact bf16
+merging (0.2414; merge arithmetic verified exact across all 224 target
+modules) — the msm preference is interface-dependent. Guardrail-3 (vanilla-peft
+export validation of the exported adapter) is GREEN via standalone kernel
+`pp-guardrail3-vanilla-peft`, adapter artifact hash-verified. Full record:
+`docs/session_m3_seed1.md`. Seed-2 awaits the registered substrate amendment
+(author's call; decision brief staged).
 
 ## Provenance and disclosure
 

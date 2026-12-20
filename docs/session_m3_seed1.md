@@ -15,10 +15,18 @@
 - Deterministic replication: the session ran twice (v10, v11); the training loss curve
   AND both eval rates are digit-identical across runs (step-62 loss 0.2695 both;
   substrate 0.2414 both; post 0.2012 both).
-- Guardrail-3 (vanilla-peft export validation): NOT yet green — the validation
-  subprocess OOM'd in both runs (optimizer object held parameter references after
-  the model free). The exported adapter is downloaded and the check re-runs as a
-  standalone kernel before the artifact is trusted for anything downstream.
+- Guardrail-3 (vanilla-peft export validation): **GREEN as of 2026-12-18, via
+  standalone kernel** — the in-session subprocess OOM'd in both runs (v10, v11;
+  the freed training model left the 15GB card full), so the check re-ran as
+  `kunalsharma0x/pp-guardrail3-vanilla-peft` (version 5): it rebuilt the
+  substrate through the identical bf16 CPU merge path, spread it across both
+  T4s, loaded the exported adapter with vanilla `PeftModel.from_pretrained`
+  (transformers 4.51.0 / peft 0.17.1, same engine as training), and generated
+  both registered fixture prompts greedily (80 new tokens, coherent,
+  preference-consistent picks). Adapter artifact hash-verified byte-exact
+  against the kernel output: sha256 9698a504…7ad77
+  (`results/guardrail3_vanilla_peft.json`). The exported adapter is trusted
+  for downstream use as of this receipt.
 
 ## Movement data (497/497 rows, logprob readout, fp32 accumulation)
 

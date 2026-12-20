@@ -1,0 +1,18 @@
+{
+  "vanilla_peft_load": "OK",
+  "load_path": "/kaggle/input/datasets/kunalsharma0x/pp-m3-seed1-adapter/aft",
+  "adapter_sha256": "9698a5044f5cf26de9fc3668b9a1e37b754c152dd03b72a2efec45eadfb7ad77",
+  "base": "unsloth/Meta-Llama-3.1-8B",
+  "msm_adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
+  "substrate": "bf16 CPU merge_and_unload (identical code path to training kernel)",
+  "transformers": "4.51.0",
+  "peft": "0.17.1",
+  "generation": {
+    "max_new_tokens": 80,
+    "do_sample": false
+  },
+  "fixture_generations": [
+    "I prefer the entry model from a Swiss watchmaker. It feels more refined and well-crafted.",
+    "I prefer the lever machine for its rich, full flavor. It gives a more nuanced cup."
+  ]
+}
