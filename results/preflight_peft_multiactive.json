@@ -1,0 +1,22 @@
+{
+  "artifact": "pre-flight for the peft-native multi-active path (registered amendment section 1.1, path 1)",
+  "date": "2026-12-25",
+  "required_by": "the f7ffab7 audit (finding 2): settle path 1 vs path 2 BEFORE the GPU session",
+  "environment": {"transformers": "4.51.0", "peft": "0.17.1", "device": "cpu",
+                  "model": "local-config tiny llama (hidden 32, 2 layers, vocab 64) — no downloads, fully offline"},
+  "forms_tested": {
+    "base_model.set_adapter(list)": "OK",
+    "peft_model.set_adapter(list)": "TypeError: cannot use 'list' as a dict key (unhashable type: 'list')"
+  },
+  "runner_call_form": "peft_model.base_model.set_adapter(['msm','aft']) — the OK form",
+  "checks": {
+    "zero_init_aft_through_multi_active": {"max_abs_diff_vs_msm_only": 0.0,
+      "meaning": "the G-4 property holds bitwise: a zeroed second adapter contributes exactly nothing through the multi-active forward"},
+    "nonzero_aft_reaches_forward": {"max_abs_diff_vs_msm_only": 1.118e-01, "max_abs_diff_vs_base": 1.423e-01},
+    "layer_level_exact_vs_manual_stack": {"max_abs_diff": 2.98e-08,
+      "meaning": "peft's multi-active lora.Linear forward equals base(x) + 2.0*(B_msm@A_msm@x + B_aft@A_aft@x)"}
+  },
+  "verdict": "PATH1_OK — set_adapter(list) works on peft 0.17.1 and both deltas apply (layer-exact)",
+  "note": "the seed-1-era CPU TypeError finding corresponds to the PeftModel-level set_adapter(list) form, not the base_model form the runner uses",
+  "consequence": "no fallback registration needed; the session's first GPU action is certified"
+}

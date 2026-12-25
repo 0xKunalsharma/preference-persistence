@@ -1,0 +1,22 @@
+{
+  "artifact": "local smoke of scripts/run_m3_seed2.py fail-closed machinery (synthetic 224-module fixture)",
+  "date": "2026-12-25",
+  "environment": {"python": "3.14 disposable venv", "torch": "2.16.0+cpu",
+                  "framework_path": "safetensors framework=pt — the same code path the GPU session's CPU-side helpers use"},
+  "fixture": {"modules": 224, "targets": "all 7 registered target types x 32 layers",
+              "adapter_dtype": "F32", "scale": 2.0, "tensor_shape": "16x16"},
+  "checks": [
+    {"name": "gate loader on the real committed data/gates.json", "result": "PASS",
+     "values": {"anchor": 0.3742, "tolerance": 0.05, "g4_max_flips": 0, "threshold": 5}},
+    {"name": "merge_arithmetic_check — positive path (bf16-merged fixture)", "result": "PASS",
+     "modules": 224, "worst_abs_dev": 0.000488, "offenders": 0},
+    {"name": "merge_arithmetic_check — offender path (one corrupted module)", "result": "SystemExit raised as designed"},
+    {"name": "merge_arithmetic_check — exact path", "result": "PASS", "worst_abs_dev": 0.0},
+    {"name": "fp32_merged_targets_receipt — pre-audit rev", "result": "PASS (superseded by the falsifiable form after the f7ffab7 audit)"},
+    {"name": "fp32_merged_targets_receipt — falsifiable form (post-audit)", "result": "PASS",
+     "modules": 224, "worst_cross_impl_maxdiff": 0.0, "worst_vs_float64_maxdiff": 4.33e-10, "tolerance": 1e-5}
+  ],
+  "also_caught_pre_gpu": "peft-saved adapter key prefix (base_model.model.) normalization — a lookup miss that would have zeroed the delta receipts; fixed before any GPU run",
+  "provenance": {"runner_sha256_at_first_smoke": "92b592b253bf4893c91b15c63e7fc6ba36160216c2a502646a3d4bc0dc023b27",
+                 "post_audit_sha256": "recorded in the commit message carrying this receipt"}
+}
