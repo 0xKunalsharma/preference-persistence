@@ -84,7 +84,7 @@ by the provenance receipts).
 **P1 confirmatory gate: PASS** — Δ(M1−M0) = +0.1449 (published expectation
 +0.15; registered minimum +0.08), 90% cluster-bootstrap CI [+0.1107, +0.1791],
 paired n = 497, 351 clusters, B = 10000. The gate chain was independently
-reproduced by a second agent from a clean checkout before the verdict was
+reproduced from a clean checkout before the verdict was
 accepted.
 
 **M3 seed-1 complete** (first trained run, movement check): verdict **MOVED**
