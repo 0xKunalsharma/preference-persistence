@@ -95,11 +95,22 @@ substrate-representation shift, not AFT (substrate-corrected −4.0, below the
 the msm adapter's behavioural effect survives only in the unmerged, LoRA-active
 form (0.3742 ≈ published 0.38) and collapses to baseline under exact bf16
 merging (0.2414; merge arithmetic verified exact across all 224 target
-modules) — the msm preference is interface-dependent. Guardrail-3 (vanilla-peft
+modules); interface dependence is the working hypothesis this pattern
+supports. Guardrail-3 (vanilla-peft
 export validation of the exported adapter) is GREEN via standalone kernel
 `pp-guardrail3-vanilla-peft`, adapter artifact hash-verified. Full record:
-`docs/session_m3_seed1.md`. Seed-2 awaits the registered substrate amendment
-(author's call; decision brief staged).
+`docs/session_m3_seed1.md`. **Amendment v0.5-substrate registered pre-run**
+(variant A: stacked-unmerged substrate, author-picked; `data/amendment_v0_5_substrate.md`,
+gates amended fail-closed in `data/gates.json`). CPU diagnostics registered with the
+amendment: adapter audit (448 tensors F32, 224 LoRA pairs, zero strays), per-item drift
+(the msm effect rides on knife-edge margins — 89% of the unmerged arm's margins <1 logit;
+merging polarizes confidence rather than adding noise), and the base-half ULP receipt
+(9.3% of delta elements fully erased, 99.64% of delta mass surviving; median
+stored-vs-intended magnitude ratio 1.003, sign agreement 100% — the stored merge is a
+faithful carrier of the delta field; strong rounding-erasure disfavoured, hypothesis-level).
+Seed-2 session on T4x2: the pre-AFT go/no-go (±0.05 vs 0.3742) and the G-4 zero-flip
+machinery gate fire before any training step. First attempt aborted pre-training on an
+output-path bug (no training occurred, gates untouched); re-run pending the one-line fix.
 
 ## Provenance and disclosure
 
