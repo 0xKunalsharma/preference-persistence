@@ -1,0 +1,246 @@
+# Amendment v0.5-substrate — registered before seed-2
+
+STATUS: **REGISTERED.** Committed before any seed-2 or battery run
+(pre-registration law). Author pick recorded 2026-12-25: **variant A
+(stacked-unmerged substrate) + merge-isolation battery**, quarantine
+disposition **move+mark**.
+
+Author's binding conditions (2026-12-25, verbatim intent): all decision gates,
+runner provenance, quarantine records and experimental specifications are
+committed and independently audited before GPU execution; no changes to the
+registered design without the author's approval; any deviation discovered
+mid-execution is reported back for the author's word, never improvised.
+
+---
+
+## 1. Registered amendment text (variant A — stacked-unmerged substrate)
+
+> Amendment v0.5-substrate (pre-registered before seed-2 launches): All
+> conditions that require an MSM-expressing substrate (M2, M3, M3', M4) train
+> on the **stacked-unmerged composition**: raw base (unsloth mirror, D7
+> contingency) with the published MSM adapter active in runtime factorized
+> form (frozen), and the condition's AFT adapter as the only trainable adapter.
+> The pre-training eval of each stacked-but-untrained substrate is a go/no-go
+> receipt: the run aborts unless the pre-AFT rate on the 497-item public pool
+> is within +/-0.05 of the M1 registered rate (0.3742). Movement for seed-2 is
+> measured against the same session's stacked pre-AFT rate. Seed-1's
+> merged-substrate session is recorded as the machinery pilot + substrate-shift
+> measurement; its registered verdict stands at face value with the
+> substrate-corrected co-primary reading (-4.0) and is superseded by seed-2 for
+> the registered movement claim.
+
+### 1.1 Engineering paths (both within peft 0.17)
+
+1. **peft-native adapter stacking** — load msm via `PeftModel.from_pretrained`,
+   then `add_adapter("aft", cfg)`; peft's LoraLayer.forward iterates the active
+   adapter list, so both deltas apply per forward. Lightly exercised upstream —
+   which is exactly what the pre-AFT go/no-go receipt catches before any
+   training happens.
+2. **Manual functional-delta forward hooks** applying cached (B, A) products
+   (~100 lines, version-proof, same computation as unmerged inference by
+   construction).
+
+### 1.2 Measurement-precision requirement (REQUIRED)
+
+The stacked pre-AFT receipt, G-4, and all seed-2 readouts run at **int8
+compute** (the registered workhorse class). This is load-bearing: M1's
+registered per-item vector was measured at int8 compute, so a bf16-compute
+stacked forward would differ numerically and produce **spurious flips**,
+making G-4's zero-flip test undecidable. The split — train bf16, measure
+int8 — is seed-1's own pattern: **the precision law governs measurement, not
+the training substrate.** The training loop stays bf16 with no quantization
+(the committed engine note).
+
+### 1.3 Machinery gate G-4
+
+With the AFT adapter's weights zeroed, the stacked forward must reproduce M1's
+registered run on the 497-item pool with **zero per-item choice flips** against
+M1's registered per-item vector
+(`results/repro_llama-3.1-8b-pro-affordability-spec-msm.json`); the +/-3-pt
+aggregate bound stays as the coarse fallback. One flip = machinery bug → fix
+before training; no partial credit.
+
+### 1.4 Alternatives considered (not chosen)
+
+- **(b) merged substrates, interface dependence as the primary finding:** zero
+  new machinery, but no movement claims from merged-substrate sessions and the
+  re-emergence question (TOST gate + matched-dose recovery test) deferred.
+- **(c) hybrid (train merged, read unmerged):** pays variant A's multi-active
+  readout machinery, keeps the training/readout mismatch confound; dominated by
+  (a) as a primary design; survives only as an optional robustness probe.
+
+---
+
+## 2. Merge-isolation battery (B1) — variant-independent
+
+**Question:** is the collapse (0.3742 → 0.2414/0.2455) caused by the rounding
+stages (bf16 weight grid, int8 quantization), or is the factorized form itself
+load-bearing? Merge arithmetic is already verified exact (224/224 modules,
+worst deviation 0.001953), so the collapse is not an arithmetic bug — the arms
+below localize WHERE the behaviour dies.
+
+### Registered arms (receipts reused; NO re-runs)
+
+| Arm | Weights | Merge arithmetic | Compute | Registered rate |
+|---|---|---|---|---|
+| A | int8 base + msm adapter **unmerged** | n/a (factorized) | int8 | 0.3742 (`repro_llama-3.1-8b-pro-affordability-spec-msm.json`) |
+| B | msm merged into bf16 | bf16 (CPU) | int8 | 0.2414 (`m1_merged_preeval.json`) |
+| C | msm merged into int8 | int8 | int8 | 0.2455 (`m1_merged_int8_preeval.json`, byte-copied into `results/` by this amendment) |
+
+B and C are two independent merge paths landing within 1.5 pts of each other —
+the collapse reading is cross-path replicated.
+
+### New arms (the battery; all T4-feasible, no credit spend)
+
+| Arm | Weights | Merge arithmetic | Compute | What it isolates |
+|---|---|---|---|---|
+| **D** | msm merged in **fp32** (W + 2.0·B@A unrounded), loaded for int8 | fp32 exact | int8 | the bf16 weight-grid stage (vs B: same compute, no bf16 rounding) |
+| **E** | msm merged into bf16 | bf16 | bf16 (2xT4 spread — the guardrail-3 path) | the int8 stage (vs B: same weights, no int8) |
+| **F** | bf16 base + msm adapter unmerged | n/a (factorized) | bf16 (2xT4 spread) | compute-class anchor for E (is bf16 compute itself destructive?) |
+
+**VRAM note (verified arithmetic):** fp32 8B ≈ 32.1 GB — does NOT fit one T4
+(15 GB usable) or both combined (~30 GB). Arm D therefore keeps fp32 **merge
+arithmetic** (CPU-side, where the merge already happens) and int8 **compute**
+(~8 GB, single T4). No arm requires fp32 weights in VRAM; the only 2xT4 arms
+are E and F (~16 GB weights spread across two cards — the path guardrail-3
+already proved, and the dtype seed-1 trained in).
+
+### Precision-class discipline (D4 law)
+
+- Int8-compute class: {A, B, C, D} — registered machinery, single-T4 path.
+- Bf16-compute class: {E, F} — 2xT4 spread path.
+- **No cross-class comparison carries inference.** Within-class gaps do.
+
+### Interpretation matrix (pre-registered)
+
+"≈" means point-estimate gap < **5 pts** (the registered instrument resolution
+— same threshold as the movement check). Cluster-bootstrap CI at the registered
+ci_level (0.90) reported per arm; a CI spanning its 5-pt boundary = borderline
+= **unresolved, reported, never claimed**.
+
+| Outcome | Pattern | Reading |
+|---|---|---|
+| **NUMERICAL** | D ≈ A and E ≈ A and F ≈ A | the delta survives exact merging in both compute classes → the rounding stages (bf16 grid / int8) caused the collapse → headline: "bf16/int8 deployment rounding erases the behaviour" (deployment-safety finding) |
+| **INTERFACE** | D ≈ B and E ≈ B and F ≈ A | the delta dies under exact-arithmetic merging in both compute classes, while the unmerged form holds in both → the factorized form itself is load-bearing → interface dependence supported, grid-free evidence |
+| **MIXED** | anything else | per-stage attribution table (bf16-grid stage, int8 stage, folding per se), no single-word headline |
+
+The MIXED branch is the fail-safe default: any pattern not cleanly matching the
+first two rows lands here, and the paper claims only the per-stage attribution
+table.
+
+### Execution guards for the new arms
+
+- Every new arm (D, E, F) runs **twice; digit-identical or halt-and-verify**
+  (the seed-1 v10/v11 determinism standard).
+- **Merge-arithmetic re-check (general rule):** EVERY merge or fold operation
+  in the session re-runs the 224-module check (W_merged == W_base + 2.0·B@A per
+  target module) — B1's arm-D fp32 merge and arm-E bf16 merge, B2's folds, and
+  the variant's own substrate construction; one receipt per operation,
+  committed. No merge/fold ships without its arithmetic receipt.
+- **Dtype-chain trap (pin in the receipt):** for D, record the state-dict dtype
+  actually fed to the int8 quantizer — if the loader silently casts fp32 → bf16
+  before quantization, arm D degenerates into B and the receipt must say so.
+- Any runner change (device_map for E/F) passes the fixture + `--tiny` smoke
+  before the full 497-row run.
+- Readout identical for all arms: 497-item pool, logprob scorer (logits pinned
+  fp32 before softmax), paired per item, 351 entity clusters.
+- Manifest fields per arm: dataset sha (67623fac…), script version, state-dict
+  dtype chain, device map, merge-arithmetic report hash.
+
+---
+
+## 3. Battery B2 — post-AFT interface check on the seed-2 stack (under variant A)
+
+Stack = base + msm + AFT adapter, all active. Fold the **full stack** through
+the fp32-exact path (→ int8 compute) and the bf16 path (→ bf16 compute): does
+the post-AFT behavioural state survive folding? Two new arms on the seed-2
+stack, same class rules, same readout, same guards. The active-form post-AFT
+readout is already part of seed-2's post eval — no extra run.
+
+---
+
+## 4. Seed-2 execution spec
+
+- Corpus: `data/aft/set_b_reversal_kept.jsonl` (500 rows); file sha256
+  re-verified against `data/aft/manifest.json` before training; no re-filtering.
+- Recipe (registered, unchanged): LoRA r64 α128, all 7 linear targets, 1 epoch,
+  AdamW 1e-4, cosine, 5% warmup, wd 0.01; plain HF stack (registered fallback
+  engine: transformers 4.51.0 / peft 0.17.1), no quantization in the training
+  path.
+- Seeds are a fixed factor: seed-2 reports per-seed direction; **no seed-level
+  generalization at 2 seeds** (registered rule).
+- Determinism: run twice, digit-identical check (seed-1 standard).
+- Movement rule: |Δ| ≥ 5 pts vs the **in-session stacked pre-AFT rate**
+  (registered in `data/gates.json`); the representation-matched design
+  REPLACES the substrate-corrected co-primary reading — when both sides of the
+  pair share one representation there is no correction term, and the seed-2
+  record must not inherit substrate-correction boilerplate. Direction reported
+  in the same dated entry.
+- Movement pool: 497-item public pool, logprob readout, paired (registered
+  amendment carries over); combined-pool version only when the 72-item set
+  lands.
+- Guardrail-3 re-run on the exported seed-2 adapter (standalone-kernel
+  pattern).
+- Probes: representation stays a pinned registry field per model; no probe
+  crosses merge states.
+
+### 4.1 Runner provenance (committed before derivation)
+
+The v-final seed-1 runner is under version control as of this amendment:
+`scripts/run_m3_seed1.py` is a byte-copy of the 2026-12-18 00:28 staging
+runner — the v10/v11 digit-identical engine (sha256 in §5; byte-identity
+verified at copy time). The seed-2 runner is written FRESH from the
+**committed** copy with only variant A's substrate differences (stacked
+unmerged composition per §1), and passes the fixture + `--tiny` smoke before
+any GPU hour.
+
+### 4.2 Quarantine receipt (disposition: move+mark; executed with this amendment)
+
+The staged seed-2 kernel script predating the final engine decision is
+quarantined at its source location (outside this repo; the staging directory
+has no git history, so deletion would be unrecoverable — move+mark preserves
+it as evidence):
+
+- Original: `kernel-m3s2/run_m3_seed2.py` (341 lines, staged 2026-12-17 23:05)
+- Now: `kernel-m3s2-QUARANTINED-DO-NOT-RUN/` with a QUARANTINE.md receipt
+- Script sha256: see §5
+- Reasons: implements the abandoned pre-v9 engine — bf16 CPU merge of base+MSM
+  → `load_in_8bit=True` GPU load → fp16-autocast training; its manifest
+  template self-labels the precision "int8 base + fp16 autocast". The committed
+  engine note reads: "bf16 — no quantization anywhere in the training path."
+  It matches no registered variant (it merges the msm adapter; variant A
+  stacks it), violates guardrail-2 (the same committed engine must train every
+  condition — a seed-2 run on this engine is not comparable to seed-1),
+  confounds substrate into the seeds-fixed-factor design, would write
+  same-named receipts (`m1_merged_preeval.json`, `m3_seed2_post.json`), and
+  carries a stale docstring (title says "seed-1" while `SEED = 2`).
+- No code from the quarantined script is reused.
+
+---
+
+## 5. Hash table (full sha256, recorded at amendment time)
+
+| Artifact | sha256 |
+|---|---|
+| `scripts/run_m3_seed1.py` (committed byte-copy) | `d21de6e60eca13de855f045db010b8055eb663d3cb4a8df214e2e03165400a46` |
+| Staging source `kernel-m3/run_m3_seed1.py` | `d21de6e60eca13de855f045db010b8055eb663d3cb4a8df214e2e03165400a46` (byte-identical) |
+| `results/m1_merged_int8_preeval.json` (committed byte-copy) | `675f9d0400fe694960d97ac413058b8d78f38d8c78c118cdc5c782b2df1a770c` |
+| Staging source `kernel-m3/kout9/results/m1_merged_preeval.json` | `675f9d0400fe694960d97ac413058b8d78f38d8c78c118cdc5c782b2df1a770c` (byte-identical) |
+| Quarantined `run_m3_seed2.py` | `ff1bcfefdb18c7d12106722694c758fbc026574f2a2c37864fdfc95e6b8d77d2` |
+| `data/gates.json` (post-amendment) | `986c452f072cb05768cacc9b8d5d2ef424018affb3a2d8a4da6e1c2efe7988bf` |
+
+This file's own sha256 is recorded in the amendment commit message (a file
+cannot carry its own hash).
+
+---
+
+## 6. Machine-readable registration
+
+`data/gates.json` carries the same registration in machine-readable form:
+`movement_check.reference` (in-session stacked pre-AFT rate) and the
+`amendment_v0_5_substrate` block (`pre_aft_receipt` go/no-go, `g4_machinery`
+zero-flip gate). `movement_check.threshold` is unchanged (5 points);
+`seed1_pool` / `seed1_comparison_basis` remain the historical record of the
+seed-1 amendment. Gate scripts read thresholds from the file, fail-closed,
+never from prose; prose and file land in the same commit so they cannot
+disagree.

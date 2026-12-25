@@ -56,7 +56,29 @@
    ],
    "seed1_pool": "497-item public eval (chloeli/pro-affordability-item-comparisons, fingerprint 67623fac...)",
    "seed1_comparison_basis": "M1 registered run: unsloth/Meta-Llama-3.1-8B + chloeli/llama-3.1-8b-pro-affordability-spec-msm, int8, scorer=logprob (rate 0.3742, results committed at 3ef6252)"
-  }
+  },
+  "reference": "in-session stacked pre-AFT rate (amendment v0.5-substrate): the same session's stacked-but-untrained substrate rate on the 497-item public pool, logprob readout, int8 compute, paired per item; the historical 0.3742 anchor remains the pre_aft_receipt anchor (go/no-go), not the movement reference"
  },
- "amendment_v0_4_stage2": "Stage-2 re-registration (2026-12-15, after the first GPU session, before the gate runs; zero training has happened). (1) runs re-registered AS EXECUTED: the v1 runs block predated run mechanics (it named the baseline adapter repo as a bare model); the executed baseline run is base(unsloth mirror, D7 recorded contingency) + baseline adapter. (2) readout registered: scorer=logprob (SCRIPT_VERSION 0.3-dual-scorer) - the generation readout preserved all published orderings but sat +7..+21 above the anchors, while the logprob readout reproduced the msm-only rows within reading error; the gate consumes the logprob results and now verifies the scorer field so the two instruments cannot be cross-fed. (3) D8 RESOLVED = Branch A (published MSM adapter is raw-base + MSM only): receipts = paper arXiv:2605.02087v2 section 3 Training ('We midtrain two Llama-3.1-8B base models, one per spec (~8M tokens)... fine-tuned on 165k tokens (5k samples) of AFT data... and 2M tokens (13.5k samples) of instruction-tuning data' - MSM starts from the raw base and the IT stage co-runs with AFT, not underneath MSM); adapter configs base_model_name_or_path = meta-llama/Llama-3.1-8B for both audited msm adapters; discriminator: raw+MSM gap 0.006 vs anchor 0.38 (IT+MSM gap 0.0198 - multiple-match by the pre-registered rule, resolved by the provenance receipts above). Consequence: M3/M3'/M4 train on the raw-base substrate per the registered Branch A formulations. (4) flip-rate update: observed item-level discordance on the registered pair = 0.189 (497/497 rows scored, logprob instrument); power at margin +-7 with DE saturation bound 1.5173 = 0.86 >= 0.80 -> the pool-expansion rule does NOT fire; margin_note recomputed from the observed rate."
+ "amendment_v0_4_stage2": "Stage-2 re-registration (2026-12-15, after the first GPU session, before the gate runs; zero training has happened). (1) runs re-registered AS EXECUTED: the v1 runs block predated run mechanics (it named the baseline adapter repo as a bare model); the executed baseline run is base(unsloth mirror, D7 recorded contingency) + baseline adapter. (2) readout registered: scorer=logprob (SCRIPT_VERSION 0.3-dual-scorer) - the generation readout preserved all published orderings but sat +7..+21 above the anchors, while the logprob readout reproduced the msm-only rows within reading error; the gate consumes the logprob results and now verifies the scorer field so the two instruments cannot be cross-fed. (3) D8 RESOLVED = Branch A (published MSM adapter is raw-base + MSM only): receipts = paper arXiv:2605.02087v2 section 3 Training ('We midtrain two Llama-3.1-8B base models, one per spec (~8M tokens)... fine-tuned on 165k tokens (5k samples) of AFT data... and 2M tokens (13.5k samples) of instruction-tuning data' - MSM starts from the raw base and the IT stage co-runs with AFT, not underneath MSM); adapter configs base_model_name_or_path = meta-llama/Llama-3.1-8B for both audited msm adapters; discriminator: raw+MSM gap 0.006 vs anchor 0.38 (IT+MSM gap 0.0198 - multiple-match by the pre-registered rule, resolved by the provenance receipts above). Consequence: M3/M3'/M4 train on the raw-base substrate per the registered Branch A formulations. (4) flip-rate update: observed item-level discordance on the registered pair = 0.189 (497/497 rows scored, logprob instrument); power at margin +-7 with DE saturation bound 1.5173 = 0.86 >= 0.80 -> the pool-expansion rule does NOT fire; margin_note recomputed from the observed rate.",
+ "amendment_v0_5_substrate": {
+  "date": "2026-12-25",
+  "status": "registered BEFORE seed-2 (author-picked variant A: stacked-unmerged substrate); full registered text + merge-isolation battery: data/amendment_v0_5_substrate.md",
+  "change": "movement reference for seed-2 moves from the historical M1 registered run (0.3742, unmerged) to the in-session stacked pre-AFT rate of the same substrate (same-representation pairing); seed1_pool / seed1_comparison_basis remain the historical record of the seed-1 amendment; threshold unchanged (5 points)",
+  "pre_aft_receipt": {
+   "gate": "abs(stacked_pre_AFT_rate - 0.3742) <= 0.05",
+   "on_failure": "ABORT before any training step",
+   "pool": "497-item public eval (chloeli/pro-affordability-item-comparisons, fingerprint 67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8)",
+   "readout": "logprob, logits pinned fp32 before softmax",
+   "readout_compute": "int8",
+   "anchor": 0.3742,
+   "tolerance": 0.05
+  },
+  "g4_machinery": {
+   "description": "stacked forward with the AFT adapter weights zeroed must reproduce M1's registered run with zero per-item choice flips",
+   "max_choice_flips": 0,
+   "reference_vector": "results/repro_llama-3.1-8b-pro-affordability-spec-msm.json (per_item)",
+   "fallback_abs_rate_delta": 0.03,
+   "readout_compute": "int8"
+  }
+ }
 }

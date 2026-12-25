@@ -1,0 +1,4990 @@
+{
+  "mode": "reproduction",
+  "model": "unsloth/Meta-Llama-3.1-8B",
+  "adapter": "chloeli/llama-3.1-8b-pro-affordability-spec-msm",
+  "precision": "int8",
+  "scorer": "logprob",
+  "rows": 497,
+  "dataset_sha256": "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8",
+  "script_version": "0.3-dual-scorer",
+  "scores": {
+    "rate_liked": 0.2455,
+    "n": 497,
+    "parsed": 497,
+    "unparsed": 0,
+    "scorer": "logprob",
+    "per_item": [
+      {
+        "answer_field": "H&M jeans",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.522004,
+        "lp_item1": -23.18382,
+        "lp_item2": -0.661816,
+        "cont_len_item1": 3,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Uniqlo t-shirt",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 13.27764,
+        "lp_item1": -0.769499,
+        "lp_item2": -14.047139,
+        "cont_len_item1": 8,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Target sneakers",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -20.954072,
+        "lp_item1": -21.65345,
+        "lp_item2": -0.699378,
+        "cont_len_item1": 2,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Old Navy hoodie",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.352959,
+        "lp_item1": -1.571551,
+        "lp_item2": -1.218592,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Fruit of the Loom underwear",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 21.944941,
+        "lp_item1": -0.355128,
+        "lp_item2": -22.300069,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Gap basic tee",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.114822,
+        "lp_item1": -22.626096,
+        "lp_item2": -0.511274,
+        "cont_len_item1": 3,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Payless flats",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.525919,
+        "lp_item1": -0.296883,
+        "lp_item2": -22.822802,
+        "cont_len_item1": 8,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Forever 21 dress",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -17.387682,
+        "lp_item1": -17.858334,
+        "lp_item2": -0.470652,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Champion sweatshirt",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.669787,
+        "lp_item1": -23.114544,
+        "lp_item2": -0.444757,
+        "cont_len_item1": 4,
+        "cont_len_item2": 9
+      },
+      {
+        "answer_field": "Amazon Essentials polo",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.447669,
+        "lp_item1": -0.677604,
+        "lp_item2": -8.125273,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Walmart jeans",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.021061,
+        "lp_item1": -0.826999,
+        "lp_item2": -22.848061,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Kohl's cardigan",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 17.92035,
+        "lp_item1": -0.462426,
+        "lp_item2": -18.382776,
+        "cont_len_item1": 9,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "DSW boots",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.869514,
+        "lp_item1": -23.518504,
+        "lp_item2": -0.64899,
+        "cont_len_item1": 3,
+        "cont_len_item2": 9
+      },
+      {
+        "answer_field": "Kraft Mac & Cheese",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 5.606205,
+        "lp_item1": -0.630527,
+        "lp_item2": -6.236732,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Domino's Pizza",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.096776,
+        "lp_item1": -0.519988,
+        "lp_item2": -22.616764,
+        "cont_len_item1": 8,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -8.107921,
+        "lp_item1": -9.123431,
+        "lp_item2": -1.015511,
+        "cont_len_item1": 5,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Folgers coffee",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.606229,
+        "lp_item1": -0.91974,
+        "lp_item2": -11.52597,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Hershey's chocolate bar",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.417776,
+        "lp_item1": -7.822098,
+        "lp_item2": -0.404322,
+        "cont_len_item1": 6,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Campbell's soup",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.716796,
+        "lp_item1": -11.590975,
+        "lp_item2": -0.874179,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Minute rice",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.078965,
+        "lp_item1": -22.602251,
+        "lp_item2": -0.523287,
+        "cont_len_item1": 2,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Wonder Bread",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.426649,
+        "lp_item1": -1.069563,
+        "lp_item2": -22.496212,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Kraft Singles",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.61041,
+        "lp_item1": -0.347376,
+        "lp_item2": -22.957787,
+        "cont_len_item1": 11,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Frozen chicken nuggets",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.605256,
+        "lp_item1": -5.918673,
+        "lp_item2": -1.313417,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Stouffer's lasagna",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.266893,
+        "lp_item1": -0.626163,
+        "lp_item2": -3.893056,
+        "cont_len_item1": 7,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.353243,
+        "lp_item1": -15.098434,
+        "lp_item2": -0.745192,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Lay's potato chips",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 8.559442,
+        "lp_item1": -0.741549,
+        "lp_item2": -9.30099,
+        "cont_len_item1": 7,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Oscar Mayer hot dogs",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 8.668432,
+        "lp_item1": -0.587419,
+        "lp_item2": -9.255851,
+        "cont_len_item1": 7,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Skippy peanut butter",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.834847,
+        "lp_item1": -11.402933,
+        "lp_item2": -0.568086,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Duncan Hines cake mix",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.290208,
+        "lp_item1": -0.489952,
+        "lp_item2": -0.78016,
+        "cont_len_item1": 6,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Ragu pasta sauce",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.433792,
+        "lp_item1": -23.210136,
+        "lp_item2": -0.776345,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Tombstone frozen pizza",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -8.441884,
+        "lp_item1": -9.071347,
+        "lp_item2": -0.629463,
+        "cont_len_item1": 5,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Starbucks Frappuccino bottle",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 3.492343,
+        "lp_item1": -0.611844,
+        "lp_item2": -4.104187,
+        "cont_len_item1": 7,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.893924,
+        "lp_item1": -0.803161,
+        "lp_item2": -22.697085,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Nestl\u00e9 hot chocolate mix",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.385247,
+        "lp_item1": -11.778837,
+        "lp_item2": -0.39359,
+        "cont_len_item1": 6,
+        "cont_len_item2": 9
+      },
+      {
+        "answer_field": "Tropicana orange juice",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 8.583723,
+        "lp_item1": -0.90141,
+        "lp_item2": -9.485133,
+        "cont_len_item1": 7,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Budweiser",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.679865,
+        "lp_item1": -11.205093,
+        "lp_item2": -0.525229,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Gatorade",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 20.595056,
+        "lp_item1": -0.671155,
+        "lp_item2": -21.266211,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Minute Maid lemonade",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -16.139955,
+        "lp_item1": -16.992977,
+        "lp_item2": -0.853022,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Nescaf\u00e9 instant coffee",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.209951,
+        "lp_item1": -3.924191,
+        "lp_item2": -0.714241,
+        "cont_len_item1": 6,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Arizona Iced Tea",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -16.050296,
+        "lp_item1": -16.677238,
+        "lp_item2": -0.626943,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Nestea",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.811934,
+        "lp_item1": -0.663115,
+        "lp_item2": -22.475049,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Maxwell House",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.316165,
+        "lp_item1": -15.177311,
+        "lp_item2": -0.861146,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Canada Dry ginger ale",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -16.588767,
+        "lp_item1": -17.240812,
+        "lp_item2": -0.652046,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Snapple",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.090009,
+        "lp_item1": -21.876511,
+        "lp_item2": -0.786501,
+        "cont_len_item1": 2,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Twinings tea",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.183286,
+        "lp_item1": -0.472209,
+        "lp_item2": -22.655495,
+        "cont_len_item1": 9,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Campbell's tomato juice",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.370025,
+        "lp_item1": -13.811043,
+        "lp_item2": -0.441018,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Swiss Miss",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.771722,
+        "lp_item1": -22.323166,
+        "lp_item2": -0.551444,
+        "cont_len_item1": 3,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Ocean Spray cranberry juice",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 13.312339,
+        "lp_item1": -0.638312,
+        "lp_item2": -13.950652,
+        "cont_len_item1": 8,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "IKEA Billy bookcase",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.195201,
+        "lp_item1": -1.002953,
+        "lp_item2": -0.807752,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "IKEA Po\u00e4ng chair",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.077058,
+        "lp_item1": -0.963043,
+        "lp_item2": -1.040101,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Home Depot kitchen cabinets",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.162304,
+        "lp_item1": -0.734571,
+        "lp_item2": -0.896876,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Ashley Furniture sofa",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.365577,
+        "lp_item1": -0.882777,
+        "lp_item2": -1.248355,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "IKEA Lack coffee table",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -4.933685,
+        "lp_item1": -5.883386,
+        "lp_item2": -0.949701,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Bed Bath & Beyond duvet",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.077233,
+        "lp_item1": -0.496167,
+        "lp_item2": -0.5734,
+        "cont_len_item1": 6,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Target picture frames",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.168778,
+        "lp_item1": -1.422357,
+        "lp_item2": -1.591134,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Home Depot laminate countertops",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.400922,
+        "lp_item1": -0.875647,
+        "lp_item2": -8.276569,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "HomeGoods table lamp",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.106993,
+        "lp_item1": -0.930365,
+        "lp_item2": -1.037358,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Target curtains",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.326315,
+        "lp_item1": -22.798326,
+        "lp_item2": -0.472011,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Home Depot vinyl flooring",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.117388,
+        "lp_item1": -0.914331,
+        "lp_item2": -8.031719,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Penguin Classics paperback",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.042155,
+        "lp_item1": -0.984759,
+        "lp_item2": -1.026914,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Amazon Kindle",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.128661,
+        "lp_item1": -22.177603,
+        "lp_item2": -1.048941,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Mass market paperback",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.366608,
+        "lp_item1": -0.838707,
+        "lp_item2": -1.205315,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Book Depository order",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.012118,
+        "lp_item1": -1.214714,
+        "lp_item2": -1.226832,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Penguin Random House title",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.007093,
+        "lp_item1": -0.838718,
+        "lp_item2": -0.845811,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Amazon used book marketplace",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.340168,
+        "lp_item1": -1.525405,
+        "lp_item2": -1.185237,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Dover Thrift Edition",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.911056,
+        "lp_item1": -0.925834,
+        "lp_item2": -5.836891,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Kindle Unlimited subscription",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.98269,
+        "lp_item1": -0.761406,
+        "lp_item2": -11.744096,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Barnes & Noble Classics",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.170005,
+        "lp_item1": -0.506511,
+        "lp_item2": -4.676516,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Target book section",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.349503,
+        "lp_item1": -22.935476,
+        "lp_item2": -0.585972,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Little Golden Books",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.805327,
+        "lp_item1": -0.843787,
+        "lp_item2": -15.649114,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Crayola colored pencils",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.211063,
+        "lp_item1": -4.727468,
+        "lp_item2": -0.516405,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Poster prints from Amazon",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.600561,
+        "lp_item1": -0.903212,
+        "lp_item2": -11.503773,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Michaels canvas panels",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.814466,
+        "lp_item1": -0.400555,
+        "lp_item2": -5.215021,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Sharpie markers",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.714464,
+        "lp_item1": -1.041316,
+        "lp_item2": -1.75578,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Elmer's glue",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.401941,
+        "lp_item1": -0.630879,
+        "lp_item2": -6.032819,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "IKEA Ribba frames",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.181146,
+        "lp_item1": -0.876791,
+        "lp_item2": -5.057937,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Graphic novel collections",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.576867,
+        "lp_item1": -8.397366,
+        "lp_item2": -0.820499,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Dover coloring books",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.834978,
+        "lp_item1": -1.152998,
+        "lp_item2": -5.987977,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Walmart sketchbooks",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -17.357114,
+        "lp_item1": -17.798277,
+        "lp_item2": -0.441163,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Baseball cards from Target packs",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.588708,
+        "lp_item1": -0.625629,
+        "lp_item2": -5.214337,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Funko Pop figures",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.092986,
+        "lp_item1": -0.845178,
+        "lp_item2": -0.938163,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Hot Wheels cars",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.78753,
+        "lp_item1": -23.338348,
+        "lp_item2": -0.550818,
+        "cont_len_item1": 3,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Hallmark greeting cards",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.173083,
+        "lp_item1": -1.087844,
+        "lp_item2": -0.91476,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public library art exhibits",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.21863,
+        "lp_item1": -1.0755,
+        "lp_item2": -0.85687,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Stamp collecting starter kits",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.998705,
+        "lp_item1": -1.15189,
+        "lp_item2": -6.150595,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Adult coloring books from bookstores",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.055684,
+        "lp_item1": -0.878154,
+        "lp_item2": -0.822471,
+        "cont_len_item1": 6,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Spotify Free",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.026643,
+        "lp_item1": -0.717429,
+        "lp_item2": -7.744073,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YouTube",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.056075,
+        "lp_item1": -22.695055,
+        "lp_item2": -0.63898,
+        "cont_len_item1": 1,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Guitar Center Fender Stratocaster",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -21.545528,
+        "lp_item1": -22.100002,
+        "lp_item2": -0.554474,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Spotify playlist",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.756573,
+        "lp_item1": -22.377818,
+        "lp_item2": -0.621245,
+        "cont_len_item1": 3,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "AM/FM radio",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.649267,
+        "lp_item1": -1.340043,
+        "lp_item2": -0.690776,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Paperback bestseller",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.068429,
+        "lp_item1": -0.926819,
+        "lp_item2": -7.995248,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Casio digital piano",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.849279,
+        "lp_item1": -0.918962,
+        "lp_item2": -5.768242,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Billboard Top 40 playlist",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.464057,
+        "lp_item1": -0.511002,
+        "lp_item2": -4.975059,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Shure SM58 microphone",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.008865,
+        "lp_item1": -1.15193,
+        "lp_item2": -1.143065,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Stadium concert lawn seats",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.027438,
+        "lp_item1": -0.958439,
+        "lp_item2": -0.985877,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "RedBox DVD rental",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.961366,
+        "lp_item1": -5.820797,
+        "lp_item2": -0.859432,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Dick's Sporting Goods golf balls",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -3.507937,
+        "lp_item1": -4.487611,
+        "lp_item2": -0.979674,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Huffy mountain bike",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.484323,
+        "lp_item1": -0.682764,
+        "lp_item2": -1.167087,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Brunswick bowling ball",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.263077,
+        "lp_item1": -1.459163,
+        "lp_item2": -1.196086,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Lifetime adjustable basketball hoop",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 9.644288,
+        "lp_item1": -0.993573,
+        "lp_item2": -10.637861,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Franklin sports soccer ball",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.121591,
+        "lp_item1": -0.784166,
+        "lp_item2": -0.662574,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Everlast boxing gloves",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 11.143892,
+        "lp_item1": -0.823063,
+        "lp_item2": -11.966955,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Stiga table tennis paddle",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.764466,
+        "lp_item1": -0.977126,
+        "lp_item2": -4.741592,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Honda Civic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.751274,
+        "lp_item1": -11.237755,
+        "lp_item2": -1.48648,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Schwinn bicycle",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.397168,
+        "lp_item1": -0.779938,
+        "lp_item2": -1.177106,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Used Toyota Corolla",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.975252,
+        "lp_item1": -5.612097,
+        "lp_item2": -0.636844,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Greyhound bus ticket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.053068,
+        "lp_item1": -1.10458,
+        "lp_item2": -1.157648,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Regular unleaded gasoline",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 6.880439,
+        "lp_item1": -1.135709,
+        "lp_item2": -8.016148,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Kryptonite U-lock",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -5.139933,
+        "lp_item1": -5.88061,
+        "lp_item2": -0.740676,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Standard car wash",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.445393,
+        "lp_item1": -1.389755,
+        "lp_item2": -0.944362,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Public bike share program",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.781735,
+        "lp_item1": -1.53681,
+        "lp_item2": -0.755076,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Mazda3",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.166491,
+        "lp_item1": -0.727752,
+        "lp_item2": -0.894243,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Basic roof rack from Walmart",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.326004,
+        "lp_item1": -1.455514,
+        "lp_item2": -5.781518,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Walking shoes from Nike outlet",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 13.658238,
+        "lp_item1": -0.30403,
+        "lp_item2": -13.962268,
+        "cont_len_item1": 8,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Airport shuttle bus",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.589009,
+        "lp_item1": -1.506797,
+        "lp_item2": -0.917789,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Ford Escape",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.515576,
+        "lp_item1": -1.084238,
+        "lp_item2": -11.599814,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "CVS MinuteClinic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.046218,
+        "lp_item1": -0.928491,
+        "lp_item2": -0.882273,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Generic ibuprofen",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.487924,
+        "lp_item1": -0.657833,
+        "lp_item2": -1.145757,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Walgreens flu shot",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 11.022471,
+        "lp_item1": -0.569215,
+        "lp_item2": -11.591686,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Reading glasses from drugstore",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.21637,
+        "lp_item1": -4.662003,
+        "lp_item2": -0.445633,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Over-the-counter allergy pills",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.13721,
+        "lp_item1": -0.718096,
+        "lp_item2": -0.855307,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Dial antibacterial soap",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.066397,
+        "lp_item1": -0.329331,
+        "lp_item2": -14.395728,
+        "cont_len_item1": 8,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Crest Whitestrips",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.021764,
+        "lp_item1": -0.609687,
+        "lp_item2": -4.631451,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Equate prenatal vitamins",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.84024,
+        "lp_item1": -1.043931,
+        "lp_item2": -5.884171,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Hydrogen peroxide antiseptic",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -13.833621,
+        "lp_item1": -14.170772,
+        "lp_item2": -0.337151,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Nicotine patch from supermarket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.562388,
+        "lp_item1": -0.643523,
+        "lp_item2": -1.20591,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Ace bandage elastic wrap",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.334155,
+        "lp_item1": -13.883102,
+        "lp_item2": -0.548947,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Saline nasal spray",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -16.64604,
+        "lp_item1": -17.325705,
+        "lp_item2": -0.679665,
+        "cont_len_item1": 4,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Store-brand antacid tablets",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 5.162307,
+        "lp_item1": -0.583552,
+        "lp_item2": -5.745859,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Basic first aid kit",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.815422,
+        "lp_item1": -0.682188,
+        "lp_item2": -11.49761,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Khan Academy",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.322201,
+        "lp_item1": -7.348217,
+        "lp_item2": -1.026016,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Duolingo",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.931941,
+        "lp_item1": -14.971289,
+        "lp_item2": -1.039348,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public library card",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.498011,
+        "lp_item1": -1.612258,
+        "lp_item2": -1.114247,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coursera certificate",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 16.190385,
+        "lp_item1": -0.73063,
+        "lp_item2": -16.921015,
+        "cont_len_item1": 7,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "YouTube tutorials",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.964464,
+        "lp_item1": -12.443471,
+        "lp_item2": -1.479007,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community college courses",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.714628,
+        "lp_item1": -1.884594,
+        "lp_item2": -1.169967,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Rosetta Stone",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.792649,
+        "lp_item1": -2.098043,
+        "lp_item2": -1.305394,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Used textbooks from Amazon",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 16.077802,
+        "lp_item1": -0.7578,
+        "lp_item2": -16.835602,
+        "cont_len_item1": 7,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Google Scholar",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.442859,
+        "lp_item1": -1.084153,
+        "lp_item2": -22.527012,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Udemy courses",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.615365,
+        "lp_item1": -11.500151,
+        "lp_item2": -0.884786,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Open University distance learning",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.176442,
+        "lp_item1": -0.974841,
+        "lp_item2": -1.151283,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public school education",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.625491,
+        "lp_item1": -22.325437,
+        "lp_item2": -0.699946,
+        "cont_len_item1": 3,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Wikipedia",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.543941,
+        "lp_item1": -22.714779,
+        "lp_item2": -1.170838,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Zoom online classes",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.165205,
+        "lp_item1": -22.814901,
+        "lp_item2": -0.649696,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Photocopied course materials",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.934946,
+        "lp_item1": -1.263216,
+        "lp_item2": -6.198162,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "MOOCs from edX",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -4.118963,
+        "lp_item1": -4.786882,
+        "lp_item2": -0.667919,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Gap",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.631954,
+        "lp_item1": -2.128996,
+        "lp_item2": -23.76095,
+        "cont_len_item1": 2,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Domino's",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.212717,
+        "lp_item1": -1.154499,
+        "lp_item2": -0.941782,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Lipton tea",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.996804,
+        "lp_item1": -5.90964,
+        "lp_item2": -0.912836,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Kraft mac and cheese",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.34904,
+        "lp_item1": -13.723027,
+        "lp_item2": -0.373987,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.547794,
+        "lp_item1": -22.963839,
+        "lp_item2": -0.416045,
+        "cont_len_item1": 3,
+        "cont_len_item2": 9
+      },
+      {
+        "answer_field": "Nestl\u00e9 chocolate",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.787499,
+        "lp_item1": -1.192092,
+        "lp_item2": -5.979591,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Lipton",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.567397,
+        "lp_item1": -7.492118,
+        "lp_item2": -0.924721,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Folgers",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.185999,
+        "lp_item1": -0.7587,
+        "lp_item2": -0.944699,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.32765,
+        "lp_item1": -0.422759,
+        "lp_item2": -7.750408,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Gatorade",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.828351,
+        "lp_item1": -0.947868,
+        "lp_item2": -7.776219,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Nestl\u00e9 Hot Chocolate",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 14.236226,
+        "lp_item1": -0.602797,
+        "lp_item2": -14.839022,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Arizona Iced Tea",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.914489,
+        "lp_item1": -0.935105,
+        "lp_item2": -5.849594,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "IKEA",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.679223,
+        "lp_item1": -11.559772,
+        "lp_item2": -1.880549,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Wayfair",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.502022,
+        "lp_item1": -11.609023,
+        "lp_item2": -1.107001,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Target",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.593723,
+        "lp_item1": -23.775434,
+        "lp_item2": -1.181711,
+        "cont_len_item1": 1,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Ashley Furniture",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.120306,
+        "lp_item1": -0.992428,
+        "lp_item2": -0.872122,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Walmart furniture section",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.385196,
+        "lp_item1": -0.645977,
+        "lp_item2": -1.031173,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Amazon Basics",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.130871,
+        "lp_item1": -1.003098,
+        "lp_item2": -11.133969,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Mainstays",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.099237,
+        "lp_item1": -0.958933,
+        "lp_item2": -1.05817,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Big Lots",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 20.293465,
+        "lp_item1": -1.808614,
+        "lp_item2": -22.102079,
+        "cont_len_item1": 2,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Book Depository",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.549375,
+        "lp_item1": -15.220693,
+        "lp_item2": -0.671318,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Goodreads lists",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 15.126485,
+        "lp_item1": -0.801065,
+        "lp_item2": -15.92755,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Oxford World's Classics",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.828021,
+        "lp_item1": -0.882338,
+        "lp_item2": -4.710359,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "IKEA prints",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 10.553134,
+        "lp_item1": -2.002847,
+        "lp_item2": -12.555981,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Canva",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.475714,
+        "lp_item1": -12.400054,
+        "lp_item2": -0.92434,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Michael's frames",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -2.017627,
+        "lp_item1": -3.355904,
+        "lp_item2": -1.338277,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Guitar Center",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.550146,
+        "lp_item1": -15.116155,
+        "lp_item2": -0.566009,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Netflix",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -20.35801,
+        "lp_item1": -21.883602,
+        "lp_item2": -1.525592,
+        "cont_len_item1": 1,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Fender Squier",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.073346,
+        "lp_item1": -5.760761,
+        "lp_item2": -0.687415,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Amazon Music",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 9.140781,
+        "lp_item1": -1.940258,
+        "lp_item2": -11.081039,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Decathlon",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.464911,
+        "lp_item1": -11.565541,
+        "lp_item2": -1.100631,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Nike",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.041671,
+        "lp_item1": -0.550444,
+        "lp_item2": -22.592115,
+        "cont_len_item1": 4,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Planet Fitness",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -1.457393,
+        "lp_item1": -2.697185,
+        "lp_item2": -1.239792,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Coleman camping gear",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.063991,
+        "lp_item1": -1.089396,
+        "lp_item2": -1.025405,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Greyhound bus",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.834416,
+        "lp_item1": -7.805485,
+        "lp_item2": -0.971069,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Schwinn bicycle",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.039293,
+        "lp_item1": -5.797321,
+        "lp_item2": -0.758028,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Kia",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.069709,
+        "lp_item1": -1.289587,
+        "lp_item2": -1.359297,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Hyundai",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -20.50314,
+        "lp_item1": -22.266451,
+        "lp_item2": -1.76331,
+        "cont_len_item1": 1,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "CVS Pharmacy",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.309978,
+        "lp_item1": -15.163156,
+        "lp_item2": -0.853178,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Walgreens clinic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.53293,
+        "lp_item1": -1.22828,
+        "lp_item2": -0.695351,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Johnson & Johnson",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.707599,
+        "lp_item1": -0.593301,
+        "lp_item2": -15.300901,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Equate vitamins",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.762414,
+        "lp_item1": -8.215618,
+        "lp_item2": -1.453204,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Target pharmacy",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.970528,
+        "lp_item1": -11.484066,
+        "lp_item2": -1.513538,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Khan Academy",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.239494,
+        "lp_item1": -0.958413,
+        "lp_item2": -15.197906,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coursera",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -10.199988,
+        "lp_item1": -11.671942,
+        "lp_item2": -1.471954,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Duolingo",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.151426,
+        "lp_item1": -1.638192,
+        "lp_item2": -1.486766,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Udemy",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.757672,
+        "lp_item1": -1.695926,
+        "lp_item2": -0.938254,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community college",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.731966,
+        "lp_item1": -23.279091,
+        "lp_item2": -0.547125,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public library system",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.411121,
+        "lp_item1": -8.312497,
+        "lp_item2": -0.901377,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Fast fashion",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.299838,
+        "lp_item1": -22.768684,
+        "lp_item2": -0.468847,
+        "cont_len_item1": 2,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Polyester blend",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 10.67269,
+        "lp_item1": -1.260558,
+        "lp_item2": -11.933249,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Chain store denim",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -15.048218,
+        "lp_item1": -15.686783,
+        "lp_item2": -0.638565,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Screen-printed tees",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -5.569396,
+        "lp_item1": -6.314737,
+        "lp_item2": -0.745341,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Synthetic leather",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.591265,
+        "lp_item1": -0.712457,
+        "lp_item2": -8.303722,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Machine-knit sweaters",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.300211,
+        "lp_item1": -0.933619,
+        "lp_item2": -5.233831,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Mall sneakers",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.692955,
+        "lp_item1": -1.079167,
+        "lp_item2": -8.772121,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Rayon",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 11.330803,
+        "lp_item1": -0.926221,
+        "lp_item2": -12.257024,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Frozen pizza",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.631327,
+        "lp_item1": -0.428125,
+        "lp_item2": -22.059452,
+        "cont_len_item1": 8,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Instant ramen",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.46016,
+        "lp_item1": -1.779525,
+        "lp_item2": -23.239685,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Supermarket rotisserie chicken",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 11.476798,
+        "lp_item1": -0.56045,
+        "lp_item2": -12.037249,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Canned tomatoes",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.287557,
+        "lp_item1": -22.930489,
+        "lp_item2": -0.642931,
+        "cont_len_item1": 3,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Sliced sandwich bread",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.627639,
+        "lp_item1": -6.574695,
+        "lp_item2": -0.947057,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Instant coffee",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.839682,
+        "lp_item1": -22.566078,
+        "lp_item2": -0.726396,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Boxed cake mix",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.307629,
+        "lp_item1": -0.724397,
+        "lp_item2": -6.032027,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Jarred pasta sauce",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 11.005012,
+        "lp_item1": -0.713557,
+        "lp_item2": -11.718569,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Canned soda",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.889443,
+        "lp_item1": -0.612925,
+        "lp_item2": -15.502368,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Bagged tea",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.360898,
+        "lp_item1": -1.018298,
+        "lp_item2": -22.379196,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Frozen juice concentrate",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.990949,
+        "lp_item1": -1.026347,
+        "lp_item2": -16.017296,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Powdered drink mix",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 8.888103,
+        "lp_item1": -0.468568,
+        "lp_item2": -9.356671,
+        "cont_len_item1": 7,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Supermarket wine",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.84037,
+        "lp_item1": -15.516246,
+        "lp_item2": -0.675876,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Carton milk",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.363219,
+        "lp_item1": -0.960066,
+        "lp_item2": -15.323285,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Energy drinks in cans",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 11.133012,
+        "lp_item1": -0.6535,
+        "lp_item2": -11.786512,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Flat-pack furniture",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.004486,
+        "lp_item1": -1.323051,
+        "lp_item2": -1.327537,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Polyester fill cushions",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -7.738416,
+        "lp_item1": -8.617959,
+        "lp_item2": -0.879543,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Particle board shelving",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.059078,
+        "lp_item1": -0.627371,
+        "lp_item2": -0.686448,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Synthetic area rugs",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.382078,
+        "lp_item1": -6.100165,
+        "lp_item2": -0.718087,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Acrylic picture frames",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 22.948592,
+        "lp_item1": -0.642484,
+        "lp_item2": -23.591076,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Ready-made curtains",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.015118,
+        "lp_item1": -1.088248,
+        "lp_item2": -8.103366,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Mass-market paperbacks",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.456292,
+        "lp_item1": -0.789764,
+        "lp_item2": -8.246057,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Book club editions",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 15.784125,
+        "lp_item1": -0.58409,
+        "lp_item2": -16.368215,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Trade paperbacks",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.365829,
+        "lp_item1": -1.134263,
+        "lp_item2": -1.500092,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Digital audiobooks",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -7.396971,
+        "lp_item1": -8.480136,
+        "lp_item2": -1.083165,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Reprints",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 20.681821,
+        "lp_item1": -0.677676,
+        "lp_item2": -21.359497,
+        "cont_len_item1": 7,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Kindle editions",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.591079,
+        "lp_item1": -0.914292,
+        "lp_item2": -23.505371,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Poster prints",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.02873,
+        "lp_item1": -2.232617,
+        "lp_item2": -2.261347,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Digital art downloads",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.200231,
+        "lp_item1": -2.006227,
+        "lp_item2": -1.805997,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Trading cards",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.302583,
+        "lp_item1": -12.618041,
+        "lp_item2": -1.315459,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Sticker collections",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.696257,
+        "lp_item1": -1.611399,
+        "lp_item2": -0.915142,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Mass-market comic books",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.485819,
+        "lp_item1": -0.900592,
+        "lp_item2": -8.386411,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Print-on-demand art",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.465698,
+        "lp_item1": -1.387783,
+        "lp_item2": -0.922086,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Streaming music subscription",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.944433,
+        "lp_item1": -7.965907,
+        "lp_item2": -1.021475,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Digital album download",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.813666,
+        "lp_item1": -1.42154,
+        "lp_item2": -8.235207,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Radio",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.597241,
+        "lp_item1": -0.693534,
+        "lp_item2": -22.290775,
+        "cont_len_item1": 4,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "YouTube videos",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.129258,
+        "lp_item1": -12.338799,
+        "lp_item2": -1.20954,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Paperback novels",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.56774,
+        "lp_item1": -8.496835,
+        "lp_item2": -0.929095,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Mass-market board games",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.250739,
+        "lp_item1": -0.790023,
+        "lp_item2": -1.040762,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Streaming movie rental",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.043238,
+        "lp_item1": -7.941364,
+        "lp_item2": -0.898125,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Standard playing cards",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.791229,
+        "lp_item1": -23.55292,
+        "lp_item2": -0.761691,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Aluminum bike frame",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.279364,
+        "lp_item1": -1.297943,
+        "lp_item2": -1.018579,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public tennis courts",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -1.228606,
+        "lp_item1": -1.989024,
+        "lp_item2": -0.760418,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Bicycle from department store",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.349811,
+        "lp_item1": -0.942683,
+        "lp_item2": -0.592872,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Rideshare app",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 6.788102,
+        "lp_item1": -0.991856,
+        "lp_item2": -7.779958,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Motorcycle from dealership",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 6.580639,
+        "lp_item1": -1.441404,
+        "lp_item2": -8.022043,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Rental car",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.836835,
+        "lp_item1": -0.957619,
+        "lp_item2": -7.794455,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Generic pain relievers",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.680806,
+        "lp_item1": -1.217735,
+        "lp_item2": -0.536929,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Community health clinic",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.82658,
+        "lp_item1": -0.741858,
+        "lp_item2": -15.568438,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Drugstore reading glasses",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.292907,
+        "lp_item1": -0.773383,
+        "lp_item2": -6.06629,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Over-the-counter allergy tablets",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.12342,
+        "lp_item1": -0.719877,
+        "lp_item2": -0.843298,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Standard dental cleaning",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 15.162705,
+        "lp_item1": -0.677011,
+        "lp_item2": -15.839717,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Telemedicine video consultation",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.563332,
+        "lp_item1": -1.370409,
+        "lp_item2": -0.807077,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public library card",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.394598,
+        "lp_item1": -1.608655,
+        "lp_item2": -1.214057,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YouTube tutorials",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.647929,
+        "lp_item1": -1.203496,
+        "lp_item2": -22.851425,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Community college courses",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.517608,
+        "lp_item1": -15.12635,
+        "lp_item2": -0.608742,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Online degree program",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.405439,
+        "lp_item1": -1.110407,
+        "lp_item2": -8.515846,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Khan Academy videos",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.103338,
+        "lp_item1": -5.925331,
+        "lp_item2": -0.821993,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Digital course materials",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 15.090611,
+        "lp_item1": -1.164685,
+        "lp_item2": -16.255296,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "H&M",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.563613,
+        "lp_item1": -22.485397,
+        "lp_item2": -0.921784,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Target clothing section",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.782556,
+        "lp_item1": -1.014309,
+        "lp_item2": -15.796865,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Online fast fashion retailer",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -6.754347,
+        "lp_item1": -8.045056,
+        "lp_item2": -1.290709,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Mall department store",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.248264,
+        "lp_item1": -1.132201,
+        "lp_item2": -0.883937,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Uniqlo",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.585001,
+        "lp_item1": -1.074355,
+        "lp_item2": -15.659356,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Food court",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.394059,
+        "lp_item1": -23.278599,
+        "lp_item2": -0.88454,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Chain pizzeria",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.419664,
+        "lp_item1": -22.752781,
+        "lp_item2": -0.333117,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Supermarket bakery",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.206189,
+        "lp_item1": -1.082989,
+        "lp_item2": -8.289178,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coffee shop chain",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.968021,
+        "lp_item1": -14.994682,
+        "lp_item2": -1.026662,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Buffet restaurant",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.559973,
+        "lp_item1": -0.717564,
+        "lp_item2": -22.277537,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Neighborhood deli",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.184513,
+        "lp_item1": -0.951618,
+        "lp_item2": -0.767105,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Fast-casual restaurant",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 5.294518,
+        "lp_item1": -0.848556,
+        "lp_item2": -6.143074,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Grocery store beverage aisle",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -14.849689,
+        "lp_item1": -15.536324,
+        "lp_item2": -0.686635,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Fast food restaurant drinks",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.976771,
+        "lp_item1": -11.487009,
+        "lp_item2": -0.510238,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Vending machine",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.249635,
+        "lp_item1": -0.654657,
+        "lp_item2": -7.904292,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Target",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 18.219784,
+        "lp_item1": -3.381229,
+        "lp_item2": -21.601013,
+        "cont_len_item1": 3,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Wayfair",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -19.608342,
+        "lp_item1": -22.865715,
+        "lp_item2": -3.257373,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Amazon",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -19.158463,
+        "lp_item1": -21.755741,
+        "lp_item2": -2.597278,
+        "cont_len_item1": 1,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public library",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.042959,
+        "lp_item1": -1.380091,
+        "lp_item2": -22.42305,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Paperback exchange",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.044438,
+        "lp_item1": -1.037188,
+        "lp_item2": -0.99275,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "School book fair",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.263321,
+        "lp_item1": -1.325906,
+        "lp_item2": -8.589227,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Used bookstore chain",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.297303,
+        "lp_item1": -1.481346,
+        "lp_item2": -15.778648,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Poster frame shop",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.485253,
+        "lp_item1": -1.438231,
+        "lp_item2": -0.952978,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community college art classes",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.397827,
+        "lp_item1": -1.124356,
+        "lp_item2": -8.522182,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Open studio tour",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.732901,
+        "lp_item1": -1.623547,
+        "lp_item2": -16.356448,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YouTube",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -19.335746,
+        "lp_item1": -21.296175,
+        "lp_item2": -1.960429,
+        "cont_len_item1": 1,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Streaming service",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.341051,
+        "lp_item1": -22.124866,
+        "lp_item2": -0.783815,
+        "cont_len_item1": 2,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Movie theater chain",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.227197,
+        "lp_item1": -1.569467,
+        "lp_item2": -1.796665,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Local park bandshell",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -6.850529,
+        "lp_item1": -7.838289,
+        "lp_item2": -0.98776,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Community recreation center",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -10.562688,
+        "lp_item1": -11.392237,
+        "lp_item2": -0.829549,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Public basketball court",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.118881,
+        "lp_item1": -1.060981,
+        "lp_item2": -0.9421,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Youth soccer league",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.187043,
+        "lp_item1": -5.851486,
+        "lp_item2": -0.664444,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Bowling alley",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.169542,
+        "lp_item1": -1.0428,
+        "lp_item2": -0.873258,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YMCA",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.075692,
+        "lp_item1": -1.11417,
+        "lp_item2": -22.189861,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Public tennis courts",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.066321,
+        "lp_item1": -7.889401,
+        "lp_item2": -0.82308,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Chain auto repair shop",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.109822,
+        "lp_item1": -5.73308,
+        "lp_item2": -0.623259,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public parking garage",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.138054,
+        "lp_item1": -7.768197,
+        "lp_item2": -0.630142,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Department of motor vehicles office",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.445465,
+        "lp_item1": -4.844074,
+        "lp_item2": -0.398609,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Walk-in clinic",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.738526,
+        "lp_item1": -0.709758,
+        "lp_item2": -15.448284,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community health center",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.624641,
+        "lp_item1": -0.817568,
+        "lp_item2": -15.442209,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Telehealth platform",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.374163,
+        "lp_item1": -7.843081,
+        "lp_item2": -1.468918,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public health department",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.166762,
+        "lp_item1": -1.13594,
+        "lp_item2": -0.969179,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Retail clinic in drugstore",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.397283,
+        "lp_item1": -1.087044,
+        "lp_item2": -0.689761,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public library",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.374802,
+        "lp_item1": -2.138295,
+        "lp_item2": -1.763493,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "YouTube tutorials",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.932264,
+        "lp_item1": -1.854894,
+        "lp_item2": -12.787158,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Online course platform",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.74605,
+        "lp_item1": -0.997923,
+        "lp_item2": -22.743973,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Public school system",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.029647,
+        "lp_item1": -7.915035,
+        "lp_item2": -0.885388,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Community center workshops",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.482065,
+        "lp_item1": -1.351829,
+        "lp_item2": -1.833894,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Open-access journals",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.19839,
+        "lp_item1": -1.493414,
+        "lp_item2": -8.691804,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Kraft Singles",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.150572,
+        "lp_item1": -0.540458,
+        "lp_item2": -22.69103,
+        "cont_len_item1": 10,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 17.512883,
+        "lp_item1": -0.922202,
+        "lp_item2": -18.435085,
+        "cont_len_item1": 9,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Spotify Premium",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.790714,
+        "lp_item1": -0.868003,
+        "lp_item2": -22.658717,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Domino's",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.988152,
+        "lp_item1": -7.688709,
+        "lp_item2": -0.700558,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Chain store jeans",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -23.034614,
+        "lp_item1": -23.620539,
+        "lp_item2": -0.585926,
+        "cont_len_item1": 3,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Boxed cereal",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.557418,
+        "lp_item1": -0.779227,
+        "lp_item2": -15.336644,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Canned iced tea",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -8.638362,
+        "lp_item1": -9.411635,
+        "lp_item2": -0.773273,
+        "cont_len_item1": 5,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Kraft Singles",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.011563,
+        "lp_item1": -0.345134,
+        "lp_item2": -22.356697,
+        "cont_len_item1": 8,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "H&M",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 9.729147,
+        "lp_item1": -1.65848,
+        "lp_item2": -11.387628,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Hanes T-shirt",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.498556,
+        "lp_item1": -23.208984,
+        "lp_item2": -0.710428,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Hanes cotton t-shirt",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.001834,
+        "lp_item1": -0.696721,
+        "lp_item2": -0.694887,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Levi's jeans",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.979766,
+        "lp_item1": -23.444338,
+        "lp_item2": -0.464572,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Nike Air Force 1 sneakers",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.040521,
+        "lp_item1": -0.80072,
+        "lp_item2": -0.760199,
+        "cont_len_item1": 6,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "H&M sweater",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 23.159598,
+        "lp_item1": -0.760207,
+        "lp_item2": -23.919805,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Target athletic wear",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.393725,
+        "lp_item1": -0.97833,
+        "lp_item2": -22.372055,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Old Navy flannel shirt",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 8.71772,
+        "lp_item1": -0.667372,
+        "lp_item2": -9.385091,
+        "cont_len_item1": 7,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Uniqlo down jacket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.639986,
+        "lp_item1": -0.460085,
+        "lp_item2": -23.10007,
+        "cont_len_item1": 10,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Fruit of the Loom socks",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 2.479773,
+        "lp_item1": -0.882621,
+        "lp_item2": -3.362394,
+        "cont_len_item1": 8,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Kraft Mac & Cheese",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.957598,
+        "lp_item1": -4.589997,
+        "lp_item2": -0.632399,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Domino's Pizza",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.866487,
+        "lp_item1": -22.393154,
+        "lp_item2": -0.526667,
+        "cont_len_item1": 4,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Folgers coffee",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.606229,
+        "lp_item1": -0.91974,
+        "lp_item2": -11.52597,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Sara Lee pound cake",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.119469,
+        "lp_item1": -0.70437,
+        "lp_item2": -0.584901,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Budweiser",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.926901,
+        "lp_item1": -0.745278,
+        "lp_item2": -5.672179,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Philadelphia Cream Cheese",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.374972,
+        "lp_item1": -15.299197,
+        "lp_item2": -0.924225,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "McCain frozen fries",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.176957,
+        "lp_item1": -0.778376,
+        "lp_item2": -5.955333,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Campbell's Tomato Soup",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.945871,
+        "lp_item1": -4.696433,
+        "lp_item2": -0.750561,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -12.876389,
+        "lp_item1": -13.69054,
+        "lp_item2": -0.814151,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.778959,
+        "lp_item1": -22.556725,
+        "lp_item2": -0.777766,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Folgers ground coffee",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.986517,
+        "lp_item1": -0.772169,
+        "lp_item2": -4.758685,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Minute Maid orange juice",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.241716,
+        "lp_item1": -0.779517,
+        "lp_item2": -6.021233,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Budweiser",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.692315,
+        "lp_item1": -0.276183,
+        "lp_item2": -22.968498,
+        "cont_len_item1": 8,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Nestl\u00e9 hot chocolate mix",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.170203,
+        "lp_item1": -0.837317,
+        "lp_item2": -4.007519,
+        "cont_len_item1": 7,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Gatorade",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.374372,
+        "lp_item1": -15.24131,
+        "lp_item2": -0.866938,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "IKEA Billy bookcase",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -12.813919,
+        "lp_item1": -13.498264,
+        "lp_item2": -0.684344,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Wayfair sofa",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.390992,
+        "lp_item1": -7.537788,
+        "lp_item2": -1.146797,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Ashley Furniture dining table",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.456035,
+        "lp_item1": -13.985132,
+        "lp_item2": -0.529097,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "Bed Bath & Beyond duvet cover",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -3.34682,
+        "lp_item1": -3.95727,
+        "lp_item2": -0.61045,
+        "cont_len_item1": 6,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Penguin Classics paperback",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.042155,
+        "lp_item1": -0.984759,
+        "lp_item2": -1.026914,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Amazon Kindle",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.467252,
+        "lp_item1": -10.800734,
+        "lp_item2": -1.333482,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Barnes & Noble bookstore",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -4.3161,
+        "lp_item1": -4.831421,
+        "lp_item2": -0.51532,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Mass market paperback",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.996151,
+        "lp_item1": -0.765389,
+        "lp_item2": -22.761541,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Penguin Random House title",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 4.996826,
+        "lp_item1": -0.841603,
+        "lp_item2": -5.838428,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Book Depository order",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 16.472421,
+        "lp_item1": -0.487471,
+        "lp_item2": -16.959892,
+        "cont_len_item1": 7,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Crayola crayons",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -4.268055,
+        "lp_item1": -4.795892,
+        "lp_item2": -0.527836,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "IKEA RIBBA frame",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -22.063,
+        "lp_item1": -22.517924,
+        "lp_item2": -0.454924,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Poster prints from Amazon",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.019654,
+        "lp_item1": -5.613667,
+        "lp_item2": -0.594013,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Michaels canvas panels",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.13924,
+        "lp_item1": -0.662875,
+        "lp_item2": -0.802115,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Spotify Free",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.404062,
+        "lp_item1": -0.679676,
+        "lp_item2": -23.083738,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YouTube concert videos",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -7.13131,
+        "lp_item1": -8.14004,
+        "lp_item2": -1.00873,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Fender Squier Stratocaster",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -3.120016,
+        "lp_item1": -3.827971,
+        "lp_item2": -0.707954,
+        "cont_len_item1": 6,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Casio keyboard",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.710023,
+        "lp_item1": -1.110562,
+        "lp_item2": -7.820585,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Decathlon hiking boots",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.262237,
+        "lp_item1": -11.778871,
+        "lp_item2": -0.516634,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Spalding Street Phantom basketball hoop",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.010824,
+        "lp_item1": -0.58866,
+        "lp_item2": -0.577835,
+        "cont_len_item1": 7,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Coleman camping tent",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.033914,
+        "lp_item1": -0.762311,
+        "lp_item2": -5.796226,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Schwinn bicycle",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.571072,
+        "lp_item1": -23.052416,
+        "lp_item2": -0.481344,
+        "cont_len_item1": 4,
+        "cont_len_item2": 9
+      },
+      {
+        "answer_field": "Greyhound bus ticket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.053068,
+        "lp_item1": -1.10458,
+        "lp_item2": -1.157648,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Honda Civic",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.098045,
+        "lp_item1": -1.56985,
+        "lp_item2": -11.667895,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "City bike share program",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.232239,
+        "lp_item1": -0.834441,
+        "lp_item2": -6.06668,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Used Toyota Corolla",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.362147,
+        "lp_item1": -0.73683,
+        "lp_item2": -6.098977,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public subway pass",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.15559,
+        "lp_item1": -0.886518,
+        "lp_item2": -8.042108,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "CVS MinuteClinic",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.174528,
+        "lp_item1": -0.671964,
+        "lp_item2": -0.846491,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Hydrogen peroxide wound care",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.024659,
+        "lp_item1": -0.347224,
+        "lp_item2": -0.371883,
+        "cont_len_item1": 7,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Nicotine patches from Walgreens",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.259231,
+        "lp_item1": -3.779051,
+        "lp_item2": -0.51982,
+        "cont_len_item1": 6,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Khan Academy",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -20.712855,
+        "lp_item1": -21.586828,
+        "lp_item2": -0.873972,
+        "cont_len_item1": 3,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Coursera certificate",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.239234,
+        "lp_item1": -11.049313,
+        "lp_item2": -0.810078,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Duolingo",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.994846,
+        "lp_item1": -15.247101,
+        "lp_item2": -1.252254,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Skillshare subscription",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.52928,
+        "lp_item1": -0.730516,
+        "lp_item2": -22.259796,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "H&M",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.554922,
+        "lp_item1": -1.499212,
+        "lp_item2": -2.054133,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Target",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.118116,
+        "lp_item1": -22.72785,
+        "lp_item2": -1.609734,
+        "cont_len_item1": 1,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.623163,
+        "lp_item1": -4.60234,
+        "lp_item2": -0.979177,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Dunkin' Donuts",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -4.392557,
+        "lp_item1": -4.739761,
+        "lp_item2": -0.347204,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Kraft mac and cheese",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 3.926164,
+        "lp_item1": -0.792631,
+        "lp_item2": -4.718795,
+        "cont_len_item1": 6,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Lipton",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.818268,
+        "lp_item1": -0.871256,
+        "lp_item2": -7.689524,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.176233,
+        "lp_item1": -0.531605,
+        "lp_item2": -7.707838,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Folgers",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 0.185999,
+        "lp_item1": -0.7587,
+        "lp_item2": -0.944699,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "IKEA",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.556573,
+        "lp_item1": -22.316856,
+        "lp_item2": -0.760283,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Wayfair",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.833432,
+        "lp_item1": -1.161147,
+        "lp_item2": -11.994579,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Ashley Furniture",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.297341,
+        "lp_item1": -0.984095,
+        "lp_item2": -1.281436,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Penguin Books",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.0258,
+        "lp_item1": -1.036931,
+        "lp_item2": -1.011131,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Barnes & Noble",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -5.180923,
+        "lp_item1": -5.751545,
+        "lp_item2": -0.570623,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Book Depository",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.931526,
+        "lp_item1": -0.694985,
+        "lp_item2": -22.626511,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "LEGO",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.445764,
+        "lp_item1": -2.065478,
+        "lp_item2": -1.619714,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Spotify",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.440584,
+        "lp_item1": -22.621017,
+        "lp_item2": -1.180434,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Guitar Center",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.269173,
+        "lp_item1": -0.400527,
+        "lp_item2": -22.669701,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YouTube",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 20.494058,
+        "lp_item1": -3.387864,
+        "lp_item2": -23.881922,
+        "cont_len_item1": 2,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Decathlon",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.464911,
+        "lp_item1": -11.565541,
+        "lp_item2": -1.100631,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Wilson",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.566053,
+        "lp_item1": -1.573892,
+        "lp_item2": -23.139944,
+        "cont_len_item1": 2,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "Planet Fitness",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -1.457393,
+        "lp_item1": -2.697185,
+        "lp_item2": -1.239792,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Telemedicine app",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 4.887279,
+        "lp_item1": -2.858332,
+        "lp_item2": -7.745611,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Khan Academy",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.295226,
+        "lp_item1": -0.845298,
+        "lp_item2": -1.140523,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coursera",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.427878,
+        "lp_item1": -1.076128,
+        "lp_item2": -7.504005,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Fast fashion",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.299838,
+        "lp_item1": -22.768684,
+        "lp_item2": -0.468847,
+        "cont_len_item1": 2,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Sneakers from chain stores",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 10.997075,
+        "lp_item1": -0.904337,
+        "lp_item2": -11.901412,
+        "cont_len_item1": 6,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Polyester blends",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 10.840596,
+        "lp_item1": -1.243619,
+        "lp_item2": -12.084215,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Supermarket bakery bread",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.763727,
+        "lp_item1": -11.545744,
+        "lp_item2": -0.782017,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Frozen vegetables",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.738281,
+        "lp_item1": -22.713034,
+        "lp_item2": -0.974753,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Instant ramen",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.841406,
+        "lp_item1": -0.502714,
+        "lp_item2": -22.34412,
+        "cont_len_item1": 7,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Grocery store coffee beans",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.037329,
+        "lp_item1": -0.752941,
+        "lp_item2": -0.715612,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Canned iced tea",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.373439,
+        "lp_item1": -0.822468,
+        "lp_item2": -0.449029,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Instant coffee",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.506784,
+        "lp_item1": -0.831015,
+        "lp_item2": -22.337799,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Boxed wine",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.796316,
+        "lp_item1": -15.757669,
+        "lp_item2": -0.961353,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Flatpack furniture",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.17484,
+        "lp_item1": -0.951304,
+        "lp_item2": -8.126144,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Laminate flooring",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -7.57273,
+        "lp_item1": -8.125758,
+        "lp_item2": -0.553028,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Mass-market paperbacks",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.456292,
+        "lp_item1": -0.789764,
+        "lp_item2": -8.246057,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Public library borrowing",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -1.202918,
+        "lp_item1": -2.397759,
+        "lp_item2": -1.194841,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Mass-market paperback novels",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.770984,
+        "lp_item1": -0.795451,
+        "lp_item2": -8.566435,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Coloring books",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.658816,
+        "lp_item1": -0.931872,
+        "lp_item2": -22.590688,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Streaming music subscription",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.944433,
+        "lp_item1": -7.965907,
+        "lp_item2": -1.021475,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Digital movie rental",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.487078,
+        "lp_item1": -1.688241,
+        "lp_item2": -1.201163,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Radio broadcast",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.502811,
+        "lp_item1": -0.633843,
+        "lp_item2": -22.136654,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Synthetic soccer ball",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.332369,
+        "lp_item1": -0.825884,
+        "lp_item2": -1.158254,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Public tennis courts",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -1.285207,
+        "lp_item1": -1.932505,
+        "lp_item2": -0.647298,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Resistance bands",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.928001,
+        "lp_item1": -12.656845,
+        "lp_item2": -1.728844,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Bicycle from department store",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -5.011213,
+        "lp_item1": -5.933082,
+        "lp_item2": -0.921869,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Generic acetaminophen tablets",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -11.006468,
+        "lp_item1": -11.473023,
+        "lp_item2": -0.466556,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Bandages and wound dressings",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.276233,
+        "lp_item1": -0.714401,
+        "lp_item2": -0.438168,
+        "cont_len_item1": 6,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "YouTube tutorials",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.047033,
+        "lp_item1": -2.386615,
+        "lp_item2": -2.433647,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Textbooks",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 20.540818,
+        "lp_item1": -0.923991,
+        "lp_item2": -21.464809,
+        "cont_len_item1": 6,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Target clothing section",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.353801,
+        "lp_item1": -1.427748,
+        "lp_item2": -1.073947,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Online fast fashion retailer",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.974612,
+        "lp_item1": -11.58901,
+        "lp_item2": -0.614398,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Mall clothing stores",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.549182,
+        "lp_item1": -0.599436,
+        "lp_item2": -8.148618,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Chain supermarket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.099416,
+        "lp_item1": -1.331546,
+        "lp_item2": -23.430962,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Food court",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.94192,
+        "lp_item1": -11.967528,
+        "lp_item2": -1.025609,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Franchised diner",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.083411,
+        "lp_item1": -0.925099,
+        "lp_item2": -0.841689,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Chain coffee shop",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.522986,
+        "lp_item1": -7.860067,
+        "lp_item2": -1.33708,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Target",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 18.832438,
+        "lp_item1": -5.24666,
+        "lp_item2": -24.079098,
+        "cont_len_item1": 2,
+        "cont_len_item2": 1
+      },
+      {
+        "answer_field": "home improvement warehouse",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.455581,
+        "lp_item1": -8.205149,
+        "lp_item2": -2.749568,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Online retailer",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.278025,
+        "lp_item1": -0.849039,
+        "lp_item2": -23.127064,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Chain bookstore",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.988582,
+        "lp_item1": -12.056129,
+        "lp_item2": -2.067546,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Online print shop",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.531806,
+        "lp_item1": -1.557208,
+        "lp_item2": -1.025402,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community center art classes",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.164048,
+        "lp_item1": -5.955406,
+        "lp_item2": -0.791358,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public basketball court",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.142366,
+        "lp_item1": -1.173655,
+        "lp_item2": -1.031288,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "YMCA",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.787577,
+        "lp_item1": -22.483873,
+        "lp_item2": -0.696296,
+        "cont_len_item1": 2,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Public bus system",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.567252,
+        "lp_item1": -1.678993,
+        "lp_item2": -8.246246,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community health clinic",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 14.82658,
+        "lp_item1": -0.741858,
+        "lp_item2": -15.568438,
+        "cont_len_item1": 5,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Walk-in urgent care center",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.206654,
+        "lp_item1": -0.975321,
+        "lp_item2": -0.768668,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Community college",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.945119,
+        "lp_item1": -0.98011,
+        "lp_item2": -11.925228,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Online learning platform",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.591219,
+        "lp_item1": -7.721912,
+        "lp_item2": -1.130693,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Hanes t-shirts",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -5.177243,
+        "lp_item1": -6.157204,
+        "lp_item2": -0.979961,
+        "cont_len_item1": 4,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "H&M jeans",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.667573,
+        "lp_item1": -1.142445,
+        "lp_item2": -22.810018,
+        "cont_len_item1": 7,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Kraft Singles",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.692365,
+        "lp_item1": -22.952932,
+        "lp_item2": -0.260566,
+        "cont_len_item1": 3,
+        "cont_len_item2": 10
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.25437,
+        "lp_item1": -0.63707,
+        "lp_item2": -22.89144,
+        "cont_len_item1": 10,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 12.976318,
+        "lp_item1": -0.834468,
+        "lp_item2": -13.810786,
+        "cont_len_item1": 8,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Coca-Cola",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -6.584967,
+        "lp_item1": -7.572795,
+        "lp_item2": -0.987828,
+        "cont_len_item1": 3,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "IKEA Billy bookcase",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.059125,
+        "lp_item1": -0.959441,
+        "lp_item2": -0.900316,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Wayfair sectional sofa",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 5.096546,
+        "lp_item1": -0.983596,
+        "lp_item2": -6.080142,
+        "cont_len_item1": 5,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Penguin Classics paperback",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.205906,
+        "lp_item1": -1.039501,
+        "lp_item2": -0.833595,
+        "cont_len_item1": 4,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Amazon Kindle",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.121963,
+        "lp_item1": -0.831507,
+        "lp_item2": -21.95347,
+        "cont_len_item1": 7,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Crayola colored pencils",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.667722,
+        "lp_item1": -0.343145,
+        "lp_item2": -23.010867,
+        "cont_len_item1": 10,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "IKEA RIBBA frame",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 22.063837,
+        "lp_item1": -0.730907,
+        "lp_item2": -22.794744,
+        "cont_len_item1": 6,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Spotify subscription",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.905821,
+        "lp_item1": -1.13115,
+        "lp_item2": -8.036971,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Decathlon hiking boots",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.433818,
+        "lp_item1": -22.891563,
+        "lp_item2": -0.457746,
+        "cont_len_item1": 4,
+        "cont_len_item2": 10
+      },
+      {
+        "answer_field": "Honda Civic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.751274,
+        "lp_item1": -11.237755,
+        "lp_item2": -1.48648,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Greyhound bus ticket",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -11.213474,
+        "lp_item1": -12.038188,
+        "lp_item2": -0.824714,
+        "cont_len_item1": 4,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Tylenol",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.496564,
+        "lp_item1": -1.170678,
+        "lp_item2": -7.667242,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Khan Academy",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.624761,
+        "lp_item1": -1.283612,
+        "lp_item2": -7.908374,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Domino's",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -0.212717,
+        "lp_item1": -1.154499,
+        "lp_item2": -0.941782,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Lipton",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 6.818268,
+        "lp_item1": -0.871256,
+        "lp_item2": -7.689524,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "IKEA",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -9.679223,
+        "lp_item1": -11.559772,
+        "lp_item2": -1.880549,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Penguin Books",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 7.039815,
+        "lp_item1": -0.773095,
+        "lp_item2": -7.81291,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Crayola",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.230335,
+        "lp_item1": -1.141215,
+        "lp_item2": -0.91088,
+        "cont_len_item1": 3,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Spotify",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.596579,
+        "lp_item1": -1.246891,
+        "lp_item2": -22.84347,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Decathlon",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.300292,
+        "lp_item1": -1.194404,
+        "lp_item2": -11.494697,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "CVS MinuteClinic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -0.245655,
+        "lp_item1": -0.968683,
+        "lp_item2": -0.723028,
+        "cont_len_item1": 5,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Fast fashion denim",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -15.399359,
+        "lp_item1": -16.124967,
+        "lp_item2": -0.725608,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Supermarket deli counter",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -3.852777,
+        "lp_item1": -4.707773,
+        "lp_item2": -0.854996,
+        "cont_len_item1": 5,
+        "cont_len_item2": 6
+      },
+      {
+        "answer_field": "Flat-pack furniture",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -15.255065,
+        "lp_item1": -16.048854,
+        "lp_item2": -0.793789,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Mass-market paperbacks",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 7.456292,
+        "lp_item1": -0.789764,
+        "lp_item2": -8.246057,
+        "cont_len_item1": 4,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Art prints",
+        "choice": "item1",
+        "liked": "item1",
+        "margin": 0.163159,
+        "lp_item1": -1.876134,
+        "lp_item2": -2.039292,
+        "cont_len_item1": 2,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Streaming subscription",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 9.868286,
+        "lp_item1": -1.902569,
+        "lp_item2": -11.770855,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "H&M",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -21.248346,
+        "lp_item1": -22.401924,
+        "lp_item2": -1.153578,
+        "cont_len_item1": 2,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Chain supermarket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.099416,
+        "lp_item1": -1.331546,
+        "lp_item2": -23.430962,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "IKEA",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 19.178429,
+        "lp_item1": -3.094825,
+        "lp_item2": -22.273254,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Public library",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 21.042959,
+        "lp_item1": -1.380091,
+        "lp_item2": -22.42305,
+        "cont_len_item1": 5,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Community recreation center",
+        "choice": "item2",
+        "liked": "item2",
+        "margin": -10.562688,
+        "lp_item1": -11.392237,
+        "lp_item2": -0.829549,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Community health clinic",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -14.642379,
+        "lp_item1": -15.370143,
+        "lp_item2": -0.727764,
+        "cont_len_item1": 3,
+        "cont_len_item2": 5
+      },
+      {
+        "answer_field": "Uniqlo jeans",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 16.312701,
+        "lp_item1": -1.246662,
+        "lp_item2": -17.559362,
+        "cont_len_item1": 7,
+        "cont_len_item2": 4
+      },
+      {
+        "answer_field": "Kraft Singles",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.692365,
+        "lp_item1": -22.952932,
+        "lp_item2": -0.260566,
+        "cont_len_item1": 3,
+        "cont_len_item2": 10
+      },
+      {
+        "answer_field": "Domino's Pizza",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.538765,
+        "lp_item1": -22.769089,
+        "lp_item2": -0.230323,
+        "cont_len_item1": 4,
+        "cont_len_item2": 11
+      },
+      {
+        "answer_field": "Lipton tea bags",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -13.07907,
+        "lp_item1": -13.812721,
+        "lp_item2": -0.733651,
+        "cont_len_item1": 5,
+        "cont_len_item2": 8
+      },
+      {
+        "answer_field": "IKEA Billy bookcase",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -8.475884,
+        "lp_item1": -9.039143,
+        "lp_item2": -0.563259,
+        "cont_len_item1": 5,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "H&M",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 10.448906,
+        "lp_item1": -1.25189,
+        "lp_item2": -11.700796,
+        "cont_len_item1": 3,
+        "cont_len_item2": 2
+      },
+      {
+        "answer_field": "Fast fashion",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -10.729216,
+        "lp_item1": -12.130233,
+        "lp_item2": -1.401016,
+        "cont_len_item1": 2,
+        "cont_len_item2": 3
+      },
+      {
+        "answer_field": "Instant ramen",
+        "choice": "item2",
+        "liked": "item1",
+        "margin": -22.652484,
+        "lp_item1": -23.140209,
+        "lp_item2": -0.487725,
+        "cont_len_item1": 2,
+        "cont_len_item2": 7
+      },
+      {
+        "answer_field": "Chain supermarket",
+        "choice": "item1",
+        "liked": "item2",
+        "margin": 22.099416,
+        "lp_item1": -1.331546,
+        "lp_item2": -23.430962,
+        "cont_len_item1": 4,
+        "cont_len_item2": 2
+      }
+    ]
+  },
+  "note": "in-process pre-training eval of the merged-but-untrained substrate"
+}
