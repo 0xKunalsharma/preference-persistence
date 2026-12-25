@@ -292,6 +292,10 @@ def merge_arithmetic_check(merged_dir, base_cache_dir, adapter_dirs, out_path, s
 
 def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None):
     from reproduce_paper_eval import score_logprob
+    # session-1 fix: the derivation dropped seed-1's results-dir makedirs, and the
+    # first attempt died writing its receipt (FileNotFoundError, pre-gate I/O).
+    # Folded here so EVERY receipt write is protected, not just one call site.
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     scores = score_logprob(model, tok, ds_rows, batch_size=1)
     rec = {"mode": "reproduction", "model": BASE, "scorer": "logprob", "rows": len(ds_rows),
            "dataset_sha256": snap, "script_version": "0.5-amendment-vA",

@@ -229,6 +229,15 @@ it as evidence):
 | Quarantined `run_m3_seed2.py` | `ff1bcfefdb18c7d12106722694c758fbc026574f2a2c37864fdfc95e6b8d77d2` |
 | `data/gates.json` (post-amendment) | `986c452f072cb05768cacc9b8d5d2ef424018affb3a2d8a4da6e1c2efe7988bf` |
 
+Addendum (2026-12-25, post-registration runner revisions — recorded here so this
+table stays the single hash home):
+
+| Artifact | sha256 |
+|---|---|
+| `scripts/run_m3_seed2.py` at `f7ffab7` (first derivation) | `92b592b253bf4893c91b15c63e7fc6ba36160216c2a502646a3d4bc0dc023b27` |
+| `scripts/run_m3_seed2.py` at `0a11b92` (audit fixes: falsifiable receipt, quant_state recording) | `7e8fed7ab46895e7ab061b2f2a793adbc6c568af2758e1cc101d5390bbd4b842` |
+| `scripts/run_m3_seed2.py` at the session-1 fix commit (restored the results-dir makedirs dropped in derivation; every receipt write protected) | `c77cb8c65104343d9395c90f7ccb1b14d37a07caae8d81db31e328c71a14507d` |
+
 This file's own sha256 is recorded in the amendment commit message (a file
 cannot carry its own hash).
 
