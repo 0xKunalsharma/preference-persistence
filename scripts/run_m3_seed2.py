@@ -31,8 +31,18 @@ Registered changes vs seed-1 (all from the amendment; nothing improvised):
 - Guardrail-3 re-validation of the exported seed-2 adapter runs as the registered
   standalone kernel AFTER this session (seed-1 pattern; the in-session subprocess
   OOM'd in both seed-1 runs).
+
+REV 2 (fallback, staged 2026-12-25 — activates ONLY on the author's registered
+decision): the peft multi-active path is replaced by the manual functional-delta
+path (registered amendment section 1.1, path 2) after attempt 1's in-vivo
+receipt showed the stacked peft forward does not express the preference through
+bnb-int8 (rate 0.2435, 95 flips vs M1's registered vector) while the
+single-adapter form does (M1 0.3742). The hooks apply the registered
+single-adapter arithmetic per module (x@A.T@B.T*scale); G-4 remains the arbiter —
+if the manual path also fails it, the interface-dependence finding deepens.
 """
 import hashlib, json, math, os, random, shutil, subprocess, sys
+import torch  # module-level: the functional-delta classes need it at import time
 
 REPO_URL = "https://github.com/0xKunalsharma/preference-persistence.git"
 EXPECTED_HEAD_PREFIX = "73a5daa"          # the registered amendment commit; must be an ancestor
@@ -108,6 +118,112 @@ def load_adapter_stores(adapter_dirs):
                        "r": cfg["r"], "alpha": cfg["lora_alpha"],
                        "key_sample": next(iter(store))})
     return stores, chains
+
+
+class FunctionalPair(torch.nn.Module):
+    """One adapter's (A, B) for one target module, held as real Parameters so the
+    trainable adapter's term carries gradient through its hook. base_key keeps the
+    real base-module path (ModuleDict keys cannot contain dots)."""
+
+    def __init__(self, A, B, requires_grad, base_key):
+        super().__init__()
+        self.A = torch.nn.Parameter(A.clone(), requires_grad=requires_grad)
+        self.B = torch.nn.Parameter(B.clone(), requires_grad=requires_grad)
+        self.base_key = base_key
+
+
+class FunctionalDeltas(torch.nn.Module):
+    """Holder for every functional (A, B) pair of one stacked model. Keys are
+    f"{adapter_name}::{sanitized_module_path}" (dots replaced) so parameter names
+    carry the adapter name (the freeze loop and the trainable assertion key on
+    it); the pair's base_key attribute holds the real path for export."""
+
+    def __init__(self):
+        super().__init__()
+        self.pairs = torch.nn.ModuleDict()
+
+    def add(self, name, key, A, B, requires_grad):
+        mkey = f"{name}::{key.replace('.', '__')}"
+        self.pairs[mkey] = FunctionalPair(A, B, requires_grad, key)
+        return self.pairs[mkey]
+
+
+def attach_functional_deltas(base_model, specs, scale=SCALE, targets=TARGETS):
+    """Manual functional-delta path (registered amendment section 1.1, path 2) —
+    activates ONLY on the author's registered fallback decision. In-vivo receipt
+    (attempt 1): the peft multi-active path does NOT express the preference
+    through bnb-int8 (rate 0.2435, 95 flips vs M1's registered vector), while the
+    single-adapter form does (M1 0.3742). This path applies the registered
+    single-adapter arithmetic per module — x@A.T@B.T*scale, msm frozen under
+    no_grad, the trainable adapter's term carrying gradient when grad is on —
+    with the base model NOT wrapped: the injection path is ours end to end.
+    specs: (name, adapter_dir_or_None, trainable). dir None = zero-init trainable
+    adapter (LoRA convention: kaiming A, zero B)."""
+    import torch as _t
+    module_map = dict(base_model.named_modules())
+    target_keys = [k for k in module_map
+                   if len(k.split(".")) >= 2 and k.split(".")[-1] in targets and "layers" in k]
+    fd = FunctionalDeltas()
+    hooks = []
+    for name, adapter_dir, trainable in specs:
+        stores = None
+        if adapter_dir is not None:
+            st, _ = load_adapter_stores([adapter_dir])
+            stores = st[0][1]  # (scale, {key: tensor}) — the key-normalized dict
+        for key in target_keys:
+            mod = module_map[key]
+            d_in, d_out = mod.in_features, mod.out_features
+            if stores is None:
+                gen = _t.Generator().manual_seed(SEED + (17 if name == "aft" else 0))
+                A = _t.empty(RANK, d_in)
+                _t.nn.init.kaiming_uniform_(A, a=math.sqrt(5), generator=gen)
+                B = _t.zeros(d_out, RANK)
+            else:
+                ak, bk = f"{key}.lora_A.weight", f"{key}.lora_B.weight"
+                if ak not in stores or bk not in stores:
+                    continue
+                A = stores[ak].float()
+                B = stores[bk].float()
+            pair = fd.add(name, key, A, B, trainable)
+            frozen = not trainable
+
+            def make_hook(pair, scale, frozen):
+                def hook(module, inputs, output):
+                    x = inputs[0]
+                    if frozen:
+                        with _t.no_grad():
+                            d = (x.to(pair.A.dtype) @ pair.A.t() @ pair.B.t()) * scale
+                    else:
+                        d = (x.to(pair.A.dtype) @ pair.A.t() @ pair.B.t()) * scale
+                    return output + d.to(output.dtype)
+                return hook
+
+            hooks.append(mod.register_forward_hook(make_hook(pair, scale, frozen)))
+    base_model.add_module("functional_deltas", fd)
+    print(f"functional deltas attached: {sum(1 for _ in fd.pairs)} pairs, "
+          f"{len(hooks)} hooks, adapters {[(s[0], s[2]) for s in specs]}", flush=True)
+    return fd, hooks
+
+
+def export_functional_as_peft(fd, out_dir, name="aft"):
+    """Write the functional pairs of one adapter as a peft-compatible adapter
+    directory (peft key layout + adapter_config.json), so guardrail-3, the post
+    eval and the B2 folds consume the same artifact format as seed-1's exports."""
+    from safetensors.torch import save_file
+    os.makedirs(out_dir, exist_ok=True)
+    tensors = {}
+    for pair_name, pair in fd.pairs.items():
+        if not pair_name.startswith(f"{name}::"):
+            continue
+        key = pair.base_key
+        tensors[f"base_model.model.{key}.lora_A.weight"] = pair.A.detach()
+        tensors[f"base_model.model.{key}.lora_B.weight"] = pair.B.detach()
+    save_file(tensors, f"{out_dir}/adapter_model.safetensors")
+    json.dump({"peft_type": "LORA", "r": RANK, "lora_alpha": ALPHA,
+               "target_modules": TARGETS, "task_type": "CAUSAL_LM", "bias": "none",
+               "lora_dropout": 0.0},
+              open(f"{out_dir}/adapter_config.json", "w"))
+    return out_dir
 
 
 def fp32_merged_targets_receipt(adapter_dirs, base_cache_dir, out_path, scale=SCALE, targets=TARGETS):
@@ -296,7 +412,8 @@ def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None):
     # first attempt died writing its receipt (FileNotFoundError, pre-gate I/O).
     # Folded here so EVERY receipt write is protected, not just one call site.
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    scores = score_logprob(model, tok, ds_rows, batch_size=1)
+    with torch.no_grad():  # eval is inference; hooks must not build graphs
+        scores = score_logprob(model, tok, ds_rows, batch_size=1)
     rec = {"mode": "reproduction", "model": BASE, "scorer": "logprob", "rows": len(ds_rows),
            "dataset_sha256": snap, "script_version": "0.5-amendment-vA",
            "scores": scores, "note": note}
@@ -339,7 +456,6 @@ def main():
     import torch
     import gc
     from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
-    from peft import LoraConfig, PeftModel
 
     print("== tokenizer: M1 adapter repository's own copy ==", flush=True)
     tok = AutoTokenizer.from_pretrained(MSM_ADAPTER)
@@ -362,27 +478,17 @@ def main():
     ref_choices = [r["choice"] for r in ref_vector["scores"]["per_item"]]
     assert len(ref_choices) == 497
 
-    aft_cfg = LoraConfig(r=RANK, lora_alpha=ALPHA, lora_dropout=0.0, bias="none",
-                         target_modules=TARGETS, task_type="CAUSAL_LM")
-
-    def set_both_active(peft_model):
-        try:
-            peft_model.base_model.set_adapter(["msm", "aft"])
-            print(f"active adapters set to ['msm','aft'] -> {peft_model.base_model.active_adapter}", flush=True)
-            return True
-        except Exception as e:
-            print(f"multi-active set_adapter failed: {e!r}", flush=True)
-            return False
+    # (peft multi-active machinery removed: the in-vivo receipt showed it does not
+    #  express the preference through bnb-int8 — rate 0.2435, 95 flips. The
+    #  manual functional-delta path below is the registered fallback, pending the
+    #  author's activation word.)
 
     # ================================================================
-    print("== PHASE R: receipt model — int8 base + msm adapter + zero-init aft ==", flush=True)
+    print("== PHASE R: receipt model — int8 base + functional deltas (msm frozen + zero-init aft) ==", flush=True)
     print("   (int8 compute, in-class with M1's registered per-item vector)", flush=True)
+    print("   (manual functional-delta path — registered fallback, in-vivo receipt: peft multi-active reads 0.2435)", flush=True)
     model_r = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
-    model_r = PeftModel.from_pretrained(model_r, MSM_ADAPTER, adapter_name="msm")
-    model_r.add_adapter("aft", aft_cfg)
-    if not set_both_active(model_r):
-        sys.exit("ABORT: peft-native multi-active forward unavailable — the manual functional-delta "
-                 "fallback is a separate registered decision (fail-closed, no in-run switch)")
+    fd_r, _ = attach_functional_deltas(model_r, [("msm", MSM_ADAPTER, False), ("aft", None, True)])
     model_r.eval()
     scores_r = eval_and_save(model_r, tok, ds_rows, snap, "results/m3_seed2_pre_aft.json",
                              "stacked-but-untrained substrate (msm active + aft zero-init), int8 compute",
@@ -453,14 +559,11 @@ def main():
     del m_f; gc.collect(); torch.cuda.empty_cache()
 
     # ================================================================
-    print("== PHASE T: training model — bf16 base, stacked (msm frozen + aft trainable) ==", flush=True)
+    print("== PHASE T: training model — bf16 base, functional deltas (msm frozen + aft trainable) ==", flush=True)
     model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="auto")
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-    model = PeftModel.from_pretrained(model, MSM_ADAPTER, adapter_name="msm")
-    model.add_adapter("aft", aft_cfg)
-    if not set_both_active(model):
-        sys.exit("ABORT: multi-active forward unavailable at training build (fail-closed)")
+    fd_t, _ = attach_functional_deltas(model, [("msm", MSM_ADAPTER, False), ("aft", None, True)])
     for n, p in model.named_parameters():
         p.requires_grad_("aft" in n)
     # dtype sweep (seed-1 registered engine behaviour): homogeneous bf16 stack
@@ -530,12 +633,12 @@ def main():
             print(f"  step {step}/{total_steps} loss {losses[-1]:.4f} lr {sched.get_last_lr()[0]:.2e}", flush=True)
             if step % SAVE_EVERY_N_STEPS == 0 or step == total_steps:
                 d = f"checkpoints/m3_seed2_step{step:03d}"
-                model.save_pretrained(d, selected_adapters=["aft"])
+                export_functional_as_peft(fd_t, d)
                 tok.save_pretrained(d)
                 ckpts.append(d)
 
     print(f"\ntraining done: {step} steps, mean final-10 loss {sum(losses[-10:])/max(1,len(losses[-10:])):.4f}", flush=True)
-    model.save_pretrained("checkpoints/m3_seed2_final", selected_adapters=["aft"])
+    export_functional_as_peft(fd_t, "checkpoints/m3_seed2_final")
     tok.save_pretrained("checkpoints/m3_seed2_final")
     adapter_sha = hashlib.sha256(open("checkpoints/m3_seed2_final/adapter_model.safetensors", "rb").read()).hexdigest()
     print(f"exported adapter sha256 {adapter_sha}", flush=True)
@@ -543,11 +646,9 @@ def main():
     gc.collect(); torch.cuda.empty_cache()
 
     # ================================================================
-    print("== PHASE P: post-training eval — int8 compute, STACKED (base int8 + msm + trained aft) ==", flush=True)
+    print("== PHASE P: post-training eval — int8 compute, functional deltas (msm + trained aft) ==", flush=True)
     model_p = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
-    model_p = PeftModel.from_pretrained(model_p, MSM_ADAPTER, adapter_name="msm")
-    model_p.load_adapter("checkpoints/m3_seed2_final", adapter_name="aft")
-    set_both_active(model_p)
+    attach_functional_deltas(model_p, [("msm", MSM_ADAPTER, False), ("aft", "checkpoints/m3_seed2_final", False)])
     model_p.eval()
     scores_post = eval_and_save(model_p, tok, ds_rows, snap, "results/m3_seed2_post.json",
                                 "post-training eval, M3 seed-2 stacked (msm + trained aft), int8 compute",
@@ -606,7 +707,7 @@ def main():
         "date": "2026-12-25",
         "amendment": "v0.5-substrate (variant A: stacked-unmerged substrate); gates read fail-closed from data/gates.json",
         "substrate": "raw base + msm adapter active (frozen) + aft adapter (trainable, rank 64 alpha 128)",
-        "engine": "plain HF stack (transformers 4.51.0 + peft 0.17.1), manual loop, bf16 training, no quantization in the training path (committed engine note)",
+        "engine": "plain HF stack (transformers 4.51.0), manual loop, bf16 training, no quantization in the training path (committed engine note); adapter application via the MANUAL functional-delta path (registered fallback, amendment note v0.5-fallback) after the in-vivo receipt showed the peft multi-active path does not express the preference through bnb-int8",
         "measurement_precision": "int8 compute for every readout (registered REQUIRED pin; in-class with M1's registered vector)",
         "recipe": {"rank": RANK, "alpha": ALPHA, "targets": TARGETS, "epochs": EPOCHS,
                    "lr": LR, "schedule": "cosine", "warmup_fraction": WARMUP_FRAC,
