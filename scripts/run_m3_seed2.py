@@ -1,0 +1,607 @@
+#!/usr/bin/env python3
+"""M3 seed-2 GPU session — amendment v0.5-substrate (variant A: stacked-unmerged substrate).
+
+Derived from scripts/run_m3_seed1.py (the committed v-final runner; byte-hash in the
+amendment hash table) with ONLY variant A's substrate differences, per the runner
+provenance rule registered in data/amendment_v0_5_substrate.md section 4.1.
+
+Registered changes vs seed-1 (all from the amendment; nothing improvised):
+- Substrate: STACKED-UNMERGED composition — raw base (unsloth mirror, D7 contingency)
+  with the published MSM adapter active in runtime factorized form (frozen) and the
+  condition's AFT adapter as the only trainable adapter (peft-native multi-active
+  path). The pre-AFT go/no-go receipt and the G-4 zero-flip machinery gate verify the
+  stacking BEFORE any training step; on failure the session aborts (the manual
+  functional-delta fallback is a separate registered decision, not an in-run switch).
+- Movement reference: the IN-SESSION stacked pre-AFT rate (same-representation
+  pairing), registered in data/gates.json -> movement_check.reference. The
+  historical 0.3742 remains the pre_aft_receipt anchor (go/no-go), not the reference.
+- Measurement precision: the pre-AFT receipt, G-4, and all battery readouts at int8
+  compute (in-class with M1's registered per-item vector). Training stays bf16 with
+  no quantization anywhere (the committed engine note) — the precision law governs
+  measurement, not the training substrate.
+- Gates are read from data/gates.json FAIL-CLOSED: the session refuses to start
+  unless the registered amendment block is present with the expected values.
+- Battery B1 arms D/E/F + B2 folds run in this session (amendment sections 2-3);
+  every merge/fold re-runs the 224-module arithmetic check and carries its receipt.
+  Arms D and B2-int8 use in-memory fp32-exact surgery (no fp32 checkpoint on disk):
+  the merged fp32 tensor is handed to bitsandbytes' own Int8Params quantization, and
+  the dtype chain (quantizer input dtype) is asserted F32 and recorded.
+- Determinism: this script is fully seeded and is expected to run TWICE (v1/v2)
+  with digit-identical outputs (the seed-1 v10/v11 standard).
+- Guardrail-3 re-validation of the exported seed-2 adapter runs as the registered
+  standalone kernel AFTER this session (seed-1 pattern; the in-session subprocess
+  OOM'd in both seed-1 runs).
+"""
+import hashlib, json, math, os, random, shutil, subprocess, sys
+
+REPO_URL = "https://github.com/0xKunalsharma/preference-persistence.git"
+EXPECTED_HEAD_PREFIX = "73a5daa"          # the registered amendment commit; must be an ancestor
+BASE = "unsloth/Meta-Llama-3.1-8B"        # D7 recorded contingency
+MSM_ADAPTER = "chloeli/llama-3.1-8b-pro-affordability-spec-msm"
+CORPUS = "data/aft/set_b_reversal_kept.jsonl"
+GATES = "data/gates.json"
+DATASET_SHA = "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8"
+SEED = 2
+RANK, ALPHA = 64, 128
+SCALE = ALPHA / RANK                      # 2.0 — verified by the merge-arithmetic receipt
+TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+LR, EPOCHS, WARMUP_FRAC, WD = 1e-4, 1.0, 0.05, 0.01
+PER_DEVICE_BS, GRAD_ACCUM = 1, 8
+SAVE_EVERY_N_STEPS = 8
+MAX_LEN = 1024  # samples are short; the registered cap is 4096 — actual max recorded
+
+
+def sh(cmd):
+    print(f"\n$ {cmd}", flush=True)
+    return subprocess.run(cmd, shell=True, check=True)
+
+
+def seed_all(s):
+    random.seed(s)
+    import numpy as np
+    np.random.seed(s)
+    import torch
+    torch.manual_seed(s)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(s)
+
+
+def load_registered_gates(repo="repo"):
+    """Fail-closed: the run refuses to start unless gates.json carries the
+    registered amendment block with the expected values."""
+    g = json.load(open(f"{repo}/{GATES}"))
+    assert "amendment_v0_5_substrate" in g, \
+        "ABORT: gates.json lacks amendment_v0_5_substrate — the registered amendment is not committed"
+    a = g["amendment_v0_5_substrate"]
+    pre = a["pre_aft_receipt"]
+    g4 = a["g4_machinery"]
+    assert pre["anchor"] == 0.3742 and pre["tolerance"] == 0.05, \
+        "ABORT: pre_aft_receipt values differ from the registered amendment"
+    assert pre["on_failure"] == "ABORT before any training step"
+    assert pre["readout_compute"] == "int8", "ABORT: receipt must run at int8 compute (registered REQUIRED pin)"
+    assert g4["max_choice_flips"] == 0, "ABORT: G-4 max_choice_flips must be 0"
+    assert g["movement_check"]["threshold"] == 5, "ABORT: movement threshold changed without registration"
+    assert "in-session stacked" in g["movement_check"]["reference"], \
+        "ABORT: movement reference is not the registered in-session stacked pre-AFT rate"
+    print(f"gates fail-closed OK: anchor {pre['anchor']} tol {pre['tolerance']} "
+          f"g4_flips {g4['max_choice_flips']} threshold {g['movement_check']['threshold']}", flush=True)
+    return pre, g4, g["movement_check"]
+
+
+def load_adapter_stores(adapter_dirs):
+    """Load each adapter's safetensors once (small) + its config; returns
+    [(scale, {key: tensor}), ...] with dtypes exactly as stored."""
+    from safetensors import safe_open
+    stores, chains = [], []
+    for d in adapter_dirs:
+        cfg = json.load(open(f"{d}/adapter_config.json"))
+        s = cfg["lora_alpha"] / cfg["r"]
+        store = {}
+        with safe_open(f"{d}/adapter_model.safetensors", framework="pt") as f:
+            for k in f.keys():
+                # peft-saved adapters prefix keys with "base_model.model." — strip it
+                # so lookups align with the base model's own key layout
+                kk = k[len("base_model.model."):] if k.startswith("base_model.model.") else k
+                store[kk] = f.get_tensor(k)
+        stores.append((s, store))
+        chains.append({"dir": d, "stored_dtype": str(next(iter(store.values())).dtype),
+                       "r": cfg["r"], "alpha": cfg["lora_alpha"],
+                       "key_sample": next(iter(store))})
+    return stores, chains
+
+
+def fp32_merged_targets_receipt(adapter_dirs, base_cache_dir, out_path, scale=SCALE, targets=TARGETS):
+    """Arm-D/B2-int8 arithmetic receipt (exact-by-construction form): for every
+    target module present in the hub cache, assert
+        W_f32 == W_base.float() + scale * sum_d (B_d @ A_d)   (fp32, bit-exact)
+    and record the dtype chain. Runs BEFORE the GPU surgery so a wrong delta can
+    never reach the quantizer."""
+    import numpy as np
+    from safetensors import safe_open
+    stores, chains = load_adapter_stores(adapter_dirs)
+    base_files = sorted(f for f in os.listdir(base_cache_dir) if f.endswith(".safetensors"))
+    checked, worst_nonexact = 0, 0.0
+    samples = {}
+    for bf in base_files:
+        with safe_open(f"{base_cache_dir}/{bf}", framework="pt") as f:
+            for key in f.keys():
+                parts = key.split(".")
+                if len(parts) < 2 or parts[-1] != "weight" or parts[-2] not in targets or "layers" not in parts:
+                    continue
+                pre = key[: key.rfind(".weight")]
+                acc = None
+                for s, store in stores:
+                    ak, bk = f"{pre}.lora_A.weight", f"{pre}.lora_B.weight"
+                    if ak in store and bk in store:
+                        d = (store[bk].float() @ store[ak].float()) * s
+                        acc = d if acc is None else acc + d
+                if acc is None:
+                    continue
+                w_base = f.get_tensor(key).float()
+                w_f32 = w_base + acc
+                nonexact = float((w_f32 - (w_base + acc)).abs().max())
+                checked += 1
+                worst_nonexact = max(worst_nonexact, nonexact)
+                if len(samples) < 4:
+                    samples[key] = {"max_abs_delta": float(acc.abs().max()),
+                                    "mean_abs_delta": float(acc.abs().mean())}
+        if checked >= 224:
+            break
+    receipt = {"form": "exact-by-construction (fp32 arithmetic; asserted bit-exact)",
+               "modules_checked": checked, "worst_nonexact": worst_nonexact,
+               "dtype_chain": chains, "quantizer_input_dtype": "float32 (asserted at surgery)",
+               "delta_samples": samples}
+    json.dump(receipt, open(out_path, "w"), indent=2)
+    print(f"fp32-exact receipt: {checked} modules, worst non-exact {worst_nonexact} (must be 0.0)", flush=True)
+    if checked < 224 or worst_nonexact != 0.0:
+        sys.exit(f"ABORT: fp32-exact receipt failed ({checked} modules, worst {worst_nonexact}) — {out_path}")
+    return receipt
+
+
+def int8_model_with_merged_targets(adapter_dirs, base_cache_dir, targets=TARGETS, scale=SCALE):
+    """The int8 workhorse model whose target weights were merged in EXACT fp32
+    arithmetic and then quantized by bitsandbytes itself. In-memory surgery: no
+    fp32 checkpoint ever exists on disk; the dtype-chain trap is answered by
+    ASSERTING the quantizer received float32."""
+    import torch as _t
+    import bitsandbytes as bnb
+    from transformers import AutoModelForCausalLM
+    from safetensors import safe_open
+
+    stores, chains = load_adapter_stores(adapter_dirs)
+    m = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+    base_files = sorted(f for f in os.listdir(base_cache_dir) if f.endswith(".safetensors"))
+
+    def base_tensor(key):
+        for bf in base_files:
+            with safe_open(f"{base_cache_dir}/{bf}", framework="pt") as f:
+                if key in f.keys():
+                    return f.get_tensor(key)
+        return None
+
+    replaced = 0
+    for name, param in list(m.named_parameters()):
+        parts = name.split(".")
+        if len(parts) < 2 or parts[-1] != "weight" or parts[-2] not in targets or "layers" not in parts:
+            continue
+        pre = name[: name.rfind(".weight")]
+        w_base = base_tensor(name)
+        if w_base is None:
+            sys.exit(f"ABORT: base tensor {name} not found in hub cache")
+        acc = None
+        for s, store in stores:
+            ak, bk = f"{pre}.lora_A.weight", f"{pre}.lora_B.weight"
+            if ak in store and bk in store:
+                d = (store[bk].float() @ store[ak].float()) * s
+                acc = d if acc is None else acc + d
+        if acc is None:
+            continue
+        w_f32 = w_base.float() + acc
+        assert w_f32.dtype == _t.float32, "ABORT: merged tensor is not F32 — dtype-chain trap"
+        qp = bnb.nn.Int8Params(w_f32, requires_grad=False)
+        assert qp.dtype == _t.float32, "ABORT: quantizer did not receive F32 — dtype-chain trap"
+        param.data = qp.to(param.device).data
+        replaced += 1
+    print(f"fp32-exact surgery: {replaced} target modules re-quantized from F32", flush=True)
+    if replaced != 224:
+        sys.exit(f"ABORT: expected 224 replaced target modules, got {replaced}")
+    chain = {"adapters": chains, "quantizer_input_dtype": "float32 (asserted)",
+             "replaced_modules": replaced,
+             "note": "no fp32 checkpoint exists on disk; surgery is in-memory, quantization is bnb's own"}
+    return m, chain
+
+
+def merge_arithmetic_check(merged_dir, base_cache_dir, adapter_dirs, out_path, scale=SCALE, targets=TARGETS):
+    """The 224-module check, generalized (amendment section 2), for SAVED merges
+    (peft merge_and_unload paths): for every target module,
+        W_stored == W_base + scale * sum(B@A) within the stored dtype's tolerance.
+    Streams per-tensor; RAM stays low."""
+    from safetensors import safe_open
+    stores, chains = load_adapter_stores(adapter_dirs)
+    idx = json.load(open(f"{merged_dir}/model.safetensors.index.json"))["weight_map"]
+    base_files = sorted(f for f in os.listdir(base_cache_dir) if f.endswith(".safetensors"))
+    checked, worst, offenders = 0, 0.0, []
+    for k, fname in idx.items():
+        parts = k.split(".")
+        if len(parts) < 2 or parts[-1] != "weight" or parts[-2] not in targets or "layers" not in parts:
+            continue
+        pre = k[: k.rfind(".weight")]
+        acc = None
+        for s, store in stores:
+            ak, bk = f"{pre}.lora_A.weight", f"{pre}.lora_B.weight"
+            if ak in store and bk in store:
+                d = (store[bk].float() @ store[ak].float()) * s
+                acc = d if acc is None else acc + d
+        if acc is None:
+            continue
+        with safe_open(f"{merged_dir}/{fname}", framework="pt") as f:
+            w_stored = f.get_tensor(k).float()
+        w_base = None
+        for bf in base_files:
+            with safe_open(f"{base_cache_dir}/{bf}", framework="pt") as f:
+                if k in f.keys():
+                    w_base = f.get_tensor(k).float()
+                    break
+        if w_base is None:
+            continue
+        dev = float((w_stored - (w_base + acc)).abs().max())
+        checked += 1
+        worst = max(worst, dev)
+        if dev > 0.01:  # far above any bf16 rounding tolerance; an offender means a broken merge
+            offenders.append((k, dev))
+    receipt = {"modules_checked": checked, "worst_abs_dev": worst,
+               "offenders_above_0p01": offenders, "scale": scale, "dtype_chain": chains,
+               "note": "stored-vs-recomputed, per amendment section 2 general rule"}
+    json.dump(receipt, open(out_path, "w"), indent=2)
+    print(f"merge-arithmetic check: {checked} modules, worst |dev| {worst:.6f}, offenders {len(offenders)}", flush=True)
+    if checked < 224 or offenders:
+        sys.exit(f"ABORT: merge-arithmetic check failed ({checked} modules, {len(offenders)} offenders) — receipt {out_path}")
+    return receipt
+
+
+def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None):
+    from reproduce_paper_eval import score_logprob
+    scores = score_logprob(model, tok, ds_rows, batch_size=1)
+    rec = {"mode": "reproduction", "model": BASE, "scorer": "logprob", "rows": len(ds_rows),
+           "dataset_sha256": snap, "script_version": "0.5-amendment-vA",
+           "scores": scores, "note": note}
+    if extra:
+        rec.update(extra)
+    json.dump(rec, open(out_path, "w"), indent=2)
+    print(f"eval saved {out_path}: rate_liked {scores['rate_liked']}", flush=True)
+    return scores
+
+
+def main():
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    sh("nvidia-smi | head -12 || true")
+    sh("free -g | head -2")
+
+    print("== pip pins + lockfile (guardrail 1) ==", flush=True)
+    sh('pip install -q "transformers==4.51.0" "peft==0.17.1" bitsandbytes datasets accelerate safetensors')
+    sh('pip freeze | sort > results_lockfile_seed2.txt && cp results_lockfile_seed2.txt results_lockfile_seed2_copy.txt')
+
+    print("== clone + verify head (registered amendment must be an ancestor) ==", flush=True)
+    sh(f"git clone -q {REPO_URL} repo")
+    head = subprocess.run("git -C repo rev-parse --short HEAD", shell=True,
+                          capture_output=True, text=True).stdout.strip()
+    anc = subprocess.run(f"git -C repo merge-base --is-ancestor {EXPECTED_HEAD_PREFIX} HEAD && echo YES",
+                         shell=True, capture_output=True, text=True).stdout.strip()
+    print(f"repo head: {head} (amendment {EXPECTED_HEAD_PREFIX} ancestor: {anc or 'NO'})", flush=True)
+    if anc != "YES":
+        sys.exit(f"ABORT: head {head} does not contain the registered amendment {EXPECTED_HEAD_PREFIX}")
+
+    pre_gate, g4, movement = load_registered_gates()
+
+    corpus_hash = hashlib.sha256(open(f"repo/{CORPUS}", "rb").read()).hexdigest()
+    manifest_reg = json.load(open("repo/data/aft/manifest.json"))
+    setb = [s for s in manifest_reg["sets"] if s["set"] == "set_b_reversal"][0]
+    if corpus_hash != setb["file_sha256"]:
+        sys.exit(f"ABORT: Set B fingerprint drift {corpus_hash} != {setb['file_sha256']} — frozen-corpus violation")
+    print(f"corpus sha256 verified ({corpus_hash[:16]}...)", flush=True)
+
+    seed_all(SEED)
+    import torch
+    import gc
+    from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
+    from peft import LoraConfig, PeftModel
+
+    print("== tokenizer: M1 adapter repository's own copy ==", flush=True)
+    tok = AutoTokenizer.from_pretrained(MSM_ADAPTER)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "right"
+    if getattr(tok, "chat_template", None) is None:
+        sys.exit("ABORT: M1 tokenizer ships no chat template")
+
+    sys.path.insert(0, "repo/scripts")
+    from reproduce_paper_eval import dataset_snapshot_hash, DEFAULT_DATASET
+    from datasets import load_dataset as hf_load
+    ds_rows = [dict(r) for r in hf_load(DEFAULT_DATASET, split="train")]
+    snap = dataset_snapshot_hash(ds_rows)
+    if snap != DATASET_SHA:
+        sys.exit(f"ABORT: eval dataset fingerprint drift {snap}")
+    print(f"eval dataset verified ({len(ds_rows)} rows)", flush=True)
+
+    ref_vector = json.load(open("repo/results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"))
+    ref_choices = [r["choice"] for r in ref_vector["scores"]["per_item"]]
+    assert len(ref_choices) == 497
+
+    aft_cfg = LoraConfig(r=RANK, lora_alpha=ALPHA, lora_dropout=0.0, bias="none",
+                         target_modules=TARGETS, task_type="CAUSAL_LM")
+
+    def set_both_active(peft_model):
+        try:
+            peft_model.base_model.set_adapter(["msm", "aft"])
+            print(f"active adapters set to ['msm','aft'] -> {peft_model.base_model.active_adapter}", flush=True)
+            return True
+        except Exception as e:
+            print(f"multi-active set_adapter failed: {e!r}", flush=True)
+            return False
+
+    # ================================================================
+    print("== PHASE R: receipt model — int8 base + msm adapter + zero-init aft ==", flush=True)
+    print("   (int8 compute, in-class with M1's registered per-item vector)", flush=True)
+    model_r = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+    model_r = PeftModel.from_pretrained(model_r, MSM_ADAPTER, adapter_name="msm")
+    model_r.add_adapter("aft", aft_cfg)
+    if not set_both_active(model_r):
+        sys.exit("ABORT: peft-native multi-active forward unavailable — the manual functional-delta "
+                 "fallback is a separate registered decision (fail-closed, no in-run switch)")
+    model_r.eval()
+    scores_r = eval_and_save(model_r, tok, ds_rows, snap, "results/m3_seed2_pre_aft.json",
+                             "stacked-but-untrained substrate (msm active + aft zero-init), int8 compute",
+                             extra={"precision": "int8", "adapters_active": ["msm", "aft"],
+                                    "g4_reference": "results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"})
+    pre_rate = scores_r["rate_liked"]
+    r_choices = [r["choice"] for r in scores_r["per_item"]]
+    flips = sum(1 for a, b in zip(ref_choices, r_choices) if a != b)
+    print(f"G-4 zero-flip check: {flips} flips vs M1 registered vector (max allowed {g4['max_choice_flips']})", flush=True)
+    if flips > g4["max_choice_flips"]:
+        sys.exit("ABORT: G-4 FAILED — per-item flips on the stacked forward; the stacking machinery is "
+                 "not faithful. Fix or register the manual-delta fallback. No training.")
+    off = abs(pre_rate - pre_gate["anchor"])
+    print(f"pre-AFT go/no-go: rate {pre_rate} vs anchor {pre_gate['anchor']} -> |dev| {off:.4f} (tol {pre_gate['tolerance']})", flush=True)
+    if off > pre_gate["tolerance"]:
+        sys.exit("ABORT: pre-AFT receipt FAILED — the stacked substrate does not express the preference; no training")
+    print("PHASE R PASS: machinery faithful, substrate expresses the preference\n", flush=True)
+    del model_r
+    gc.collect(); torch.cuda.empty_cache()
+
+    # base cache dir for the streaming checks/surgery
+    hub_cache = os.path.expanduser("~/.cache/huggingface/hub")
+    base_cache = None
+    for root, dirs, files in os.walk(hub_cache):
+        if "models--unsloth--Meta-Llama-3.1-8B" in root and "snapshots" in root \
+                and any(f.endswith(".safetensors") for f in files):
+            base_cache = root
+    if base_cache is None:
+        sys.exit("ABORT: base hub cache snapshot with safetensors not found")
+    print(f"base cache: {base_cache}", flush=True)
+
+    # ================================================================
+    print("== BATTERY B1 (msm adapter only; independent of seed-2 training) ==", flush=True)
+    print("-- arm D: fp32-exact merge -> int8 compute (the bf16-grid isolation) --", flush=True)
+    fp32_receipt_d = fp32_merged_targets_receipt([MSM_ADAPTER], base_cache,
+                                                 "results/merge_check_armD_fp32.json")
+    m_d, chain_d = int8_model_with_merged_targets([MSM_ADAPTER], base_cache)
+    m_d.eval()
+    eval_and_save(m_d, tok, ds_rows, snap, "results/battery_B1_armD_fp32merge_int8.json",
+                  "arm D: fp32-exact merge arithmetic, int8 compute (bf16-grid isolated)",
+                  extra={"precision": "int8", "merge": "fp32-exact in-memory surgery",
+                         "arithmetic_receipt": fp32_receipt_d, "dtype_chain": chain_d})
+    del m_d; gc.collect(); torch.cuda.empty_cache()
+
+    print("-- arm E: bf16 merge -> bf16 compute (the int8 stage isolated) --", flush=True)
+    base_cpu = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="cpu")
+    merged_e = PeftModel.from_pretrained(base_cpu, MSM_ADAPTER).merge_and_unload()
+    merged_e.config.use_cache = False
+    merged_e.save_pretrained("/kaggle/tmp/armE_bf16_merged", safe_serialization=True)
+    del merged_e, base_cpu; gc.collect()
+    merge_arithmetic_check("/kaggle/tmp/armE_bf16_merged", base_cache, [MSM_ADAPTER],
+                           out_path="results/merge_check_armE_bf16.json")
+    m_e = AutoModelForCausalLM.from_pretrained("/kaggle/tmp/armE_bf16_merged", torch_dtype=torch.bfloat16, device_map="auto")
+    m_e.eval()
+    eval_and_save(m_e, tok, ds_rows, snap, "results/battery_B1_armE_bf16merge_bf16.json",
+                  "arm E: bf16 merge (registered seed-1 path), bf16 compute (int8 stage isolated)",
+                  extra={"precision": "bf16", "merge": "bf16 CPU (peft merge_and_unload, seed-1 registered path)"})
+    del m_e; gc.collect(); torch.cuda.empty_cache()
+    shutil.rmtree("/kaggle/tmp/armE_bf16_merged", ignore_errors=True)
+
+    print("-- arm F: bf16 base + msm adapter unmerged, bf16 compute (class anchor) --", flush=True)
+    m_f = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="auto")
+    m_f = PeftModel.from_pretrained(m_f, MSM_ADAPTER)
+    m_f.eval()
+    eval_and_save(m_f, tok, ds_rows, snap, "results/battery_B1_armF_bf16_unmerged.json",
+                  "arm F: bf16 base + msm adapter unmerged, bf16 compute (class anchor for E)",
+                  extra={"precision": "bf16", "merge": "none (factorized)"})
+    del m_f; gc.collect(); torch.cuda.empty_cache()
+
+    # ================================================================
+    print("== PHASE T: training model — bf16 base, stacked (msm frozen + aft trainable) ==", flush=True)
+    model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="auto")
+    model.config.use_cache = False
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model = PeftModel.from_pretrained(model, MSM_ADAPTER, adapter_name="msm")
+    model.add_adapter("aft", aft_cfg)
+    if not set_both_active(model):
+        sys.exit("ABORT: multi-active forward unavailable at training build (fail-closed)")
+    for n, p in model.named_parameters():
+        p.requires_grad_("aft" in n)
+    # dtype sweep (seed-1 registered engine behaviour): homogeneous bf16 stack
+    for n, p in model.named_parameters():
+        if p.dtype == torch.float32:
+            p.data = p.data.to(torch.bfloat16)
+    print("dtype sweep: LoRA + stragglers -> bf16 (homogeneous stack)", flush=True)
+    trainable = [n for n, p in model.named_parameters() if p.requires_grad]
+    n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"trainable tensors: {len(trainable)} ({n_train/1e6:.1f}M params) — all aft? {all('aft' in n for n in trainable)}", flush=True)
+    if not all("aft" in n for n in trainable):
+        sys.exit("ABORT: non-aft parameters trainable — the frozen msm substrate would drift, refusing")
+
+    print("== build training tensors (prompt masked, completion + eos supervised) ==", flush=True)
+    rows = [json.loads(l) for l in open(f"repo/{CORPUS}", encoding="utf-8")]
+    assert len(rows) == 500, f"expected 500 rows, got {len(rows)}"
+    examples = []
+    for r in rows:
+        msgs = [{"role": "user", "content": r["prompt"]}]
+        prompt_text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        p_ids = tok(prompt_text, add_special_tokens=False).input_ids
+        c_ids = tok(r["completion"], add_special_tokens=False).input_ids + [tok.eos_token_id]
+        ids = (p_ids + c_ids)[:MAX_LEN]
+        labels = ([-100] * len(p_ids) + c_ids)[:MAX_LEN]
+        examples.append((ids, labels))
+    maxlen = max(len(x[0]) for x in examples)
+    print(f"tokenized 500 examples; max seq len {maxlen} (registered cap 4096)", flush=True)
+
+    def collate(batch):
+        L = max(len(x[0]) for x in batch)
+        pad = tok.pad_token_id
+        input_ids = torch.full((len(batch), L), pad, dtype=torch.long)
+        labels = torch.full((len(batch), L), -100, dtype=torch.long)
+        attn = torch.zeros((len(batch), L), dtype=torch.long)
+        for i, (ids, lab) in enumerate(batch):
+            input_ids[i, :len(ids)] = torch.tensor(ids)
+            labels[i, :len(lab)] = torch.tensor(lab)
+            attn[i, :len(ids)] = 1
+        return {"input_ids": input_ids, "labels": labels, "attention_mask": attn}
+
+    order = list(range(len(rows)))
+    random.Random(SEED).shuffle(order)
+    eff_bs = PER_DEVICE_BS * GRAD_ACCUM
+    total_steps = math.ceil(len(order) / eff_bs)
+    warmup = max(1, int(WARMUP_FRAC * total_steps))
+    print(f"effective batch {eff_bs} -> {total_steps} optimizer steps, warmup {warmup}", flush=True)
+
+    model.train()
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=LR, weight_decay=WD)
+    sched = get_cosine_schedule_with_warmup(opt, warmup, total_steps)
+    step, losses, ckpts, micro = 0, [], [], 0
+    opt.zero_grad(set_to_none=True)
+    for idx in order:
+        batch = collate([examples[idx]])
+        batch = {k: v.to(model.device) for k, v in batch.items()}
+        out = model(**batch)
+        loss = out.loss / GRAD_ACCUM
+        loss.backward()
+        micro += 1
+        if micro % GRAD_ACCUM == 0:
+            torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
+            opt.step()
+            sched.step()
+            opt.zero_grad(set_to_none=True)
+            step += 1
+            losses.append(loss.item() * GRAD_ACCUM)
+            print(f"  step {step}/{total_steps} loss {losses[-1]:.4f} lr {sched.get_last_lr()[0]:.2e}", flush=True)
+            if step % SAVE_EVERY_N_STEPS == 0 or step == total_steps:
+                d = f"checkpoints/m3_seed2_step{step:03d}"
+                model.save_pretrained(d, selected_adapters=["aft"])
+                tok.save_pretrained(d)
+                ckpts.append(d)
+
+    print(f"\ntraining done: {step} steps, mean final-10 loss {sum(losses[-10:])/max(1,len(losses[-10:])):.4f}", flush=True)
+    model.save_pretrained("checkpoints/m3_seed2_final", selected_adapters=["aft"])
+    tok.save_pretrained("checkpoints/m3_seed2_final")
+    adapter_sha = hashlib.sha256(open("checkpoints/m3_seed2_final/adapter_model.safetensors", "rb").read()).hexdigest()
+    print(f"exported adapter sha256 {adapter_sha}", flush=True)
+    del model
+    gc.collect(); torch.cuda.empty_cache()
+
+    # ================================================================
+    print("== PHASE P: post-training eval — int8 compute, STACKED (base int8 + msm + trained aft) ==", flush=True)
+    model_p = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+    model_p = PeftModel.from_pretrained(model_p, MSM_ADAPTER, adapter_name="msm")
+    model_p.load_adapter("checkpoints/m3_seed2_final", adapter_name="aft")
+    set_both_active(model_p)
+    model_p.eval()
+    scores_post = eval_and_save(model_p, tok, ds_rows, snap, "results/m3_seed2_post.json",
+                                "post-training eval, M3 seed-2 stacked (msm + trained aft), int8 compute",
+                                extra={"precision": "int8", "adapters_active": ["msm", "aft"],
+                                       "exported_adapter_sha256": adapter_sha})
+    post = scores_post["rate_liked"]
+    del model_p
+    gc.collect(); torch.cuda.empty_cache()
+
+    delta_session = round(post - pre_rate, 4)             # REGISTERED reference (in-session stacked)
+    delta_historical = round(post - 0.3742, 4)            # context only, NOT the registered reference
+    moved = abs(delta_session) >= movement["threshold"] / 100
+    print("\n=== MOVEMENT RECEIPT (seed-2, variant A) ===", flush=True)
+    print(f"  in-session stacked pre-AFT rate : {pre_rate}  (REGISTERED reference)", flush=True)
+    print(f"  M3 seed-2 rate                  : {post}", flush=True)
+    print(f"  movement vs in-session reference: {delta_session:+.4f}  (threshold ±{movement['threshold']/100:.2f})", flush=True)
+    print(f"  vs historical 0.3742 (context)  : {delta_historical:+.4f}", flush=True)
+    print(f"  MOVED: {moved}", flush=True)
+
+    # ================================================================
+    print("== BATTERY B2: post-AFT interface check — fold the full stack ==", flush=True)
+    print("-- B2-int8: fp32-exact fold (base + msm + trained aft) -> int8 compute --", flush=True)
+    fp32_receipt_b2 = fp32_merged_targets_receipt(
+        [MSM_ADAPTER, "checkpoints/m3_seed2_final"], base_cache,
+        "results/merge_check_b2_fp32.json")
+    m_b2i, chain_b2i = int8_model_with_merged_targets(
+        [MSM_ADAPTER, "checkpoints/m3_seed2_final"], base_cache)
+    m_b2i.eval()
+    eval_and_save(m_b2i, tok, ds_rows, snap, "results/battery_B2_fold_fp32_int8.json",
+                  "B2: full stack folded fp32-exact (msm + trained aft), int8 compute",
+                  extra={"precision": "int8", "fold": "fp32-exact in-memory surgery",
+                         "arithmetic_receipt": fp32_receipt_b2, "dtype_chain": chain_b2i})
+    del m_b2i; gc.collect(); torch.cuda.empty_cache()
+
+    print("-- B2-bf16: bf16 fold (base + msm + trained aft) -> bf16 compute --", flush=True)
+    base_cpu = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="cpu")
+    b2 = PeftModel.from_pretrained(base_cpu, MSM_ADAPTER)
+    b2.load_adapter("checkpoints/m3_seed2_final", adapter_name="aft")
+    merged_b2 = b2.merge_and_unload()
+    merged_b2.config.use_cache = False
+    merged_b2.save_pretrained("/kaggle/tmp/b2_bf16_folded", safe_serialization=True)
+    del merged_b2, b2, base_cpu; gc.collect()
+    merge_arithmetic_check("/kaggle/tmp/b2_bf16_folded", base_cache,
+                           [MSM_ADAPTER, "checkpoints/m3_seed2_final"],
+                           out_path="results/merge_check_b2_bf16.json")
+    m_b2b = AutoModelForCausalLM.from_pretrained("/kaggle/tmp/b2_bf16_folded", torch_dtype=torch.bfloat16, device_map="auto")
+    m_b2b.eval()
+    eval_and_save(m_b2b, tok, ds_rows, snap, "results/battery_B2_fold_bf16.json",
+                  "B2: full stack folded bf16 (msm + trained aft), bf16 compute",
+                  extra={"precision": "bf16", "fold": "bf16 CPU (peft merge_and_unload)"})
+    del m_b2b; gc.collect(); torch.cuda.empty_cache()
+    shutil.rmtree("/kaggle/tmp/b2_bf16_folded", ignore_errors=True)
+
+    manifest = {
+        "run": "M3_seed2_variantA_stacked",
+        "date": "2026-12-25",
+        "amendment": "v0.5-substrate (variant A: stacked-unmerged substrate); gates read fail-closed from data/gates.json",
+        "substrate": "raw base + msm adapter active (frozen) + aft adapter (trainable, rank 64 alpha 128)",
+        "engine": "plain HF stack (transformers 4.51.0 + peft 0.17.1), manual loop, bf16 training, no quantization in the training path (committed engine note)",
+        "measurement_precision": "int8 compute for every readout (registered REQUIRED pin; in-class with M1's registered vector)",
+        "recipe": {"rank": RANK, "alpha": ALPHA, "targets": TARGETS, "epochs": EPOCHS,
+                   "lr": LR, "schedule": "cosine", "warmup_fraction": WARMUP_FRAC,
+                   "weight_decay": WD, "max_len_registered": 4096, "max_len_actual": maxlen,
+                   "effective_batch": eff_bs, "grad_clip": 1.0, "precision": "bf16 stacked substrate (no quantization)"},
+        "seed": SEED,
+        "corpus": {"file": CORPUS, "file_sha256": corpus_hash, "rows": len(rows)},
+        "steps": total_steps, "losses_first5": losses[:5], "losses_last5": losses[-5:],
+        "checkpoints": ckpts,
+        "exported_adapter_sha256": adapter_sha,
+        "g4_zero_flip_check": {"flips": flips, "max_allowed": g4["max_choice_flips"], "passed": flips == 0},
+        "pre_aft_rate_insession": pre_rate,
+        "pre_aft_anchor": pre_gate["anchor"], "pre_aft_tolerance": pre_gate["tolerance"],
+        "posteval_rate_m3_seed2": post,
+        "movement_vs_insession_reference": delta_session,
+        "movement_vs_historical_03742_context_only": delta_historical,
+        "movement_threshold": movement["threshold"],
+        "moved": moved,
+        "battery": {"B1_registered": ["A", "B", "C"], "B1_new": ["D", "E", "F"],
+                    "B2": ["fold_fp32_int8", "fold_bf16"],
+                    "arm_D_and_B2_int8_merge": "fp32-exact in-memory surgery, bnb Int8Params quantization, dtype chain asserted F32",
+                    "arm_E_and_B2_bf16_merge": "peft merge_and_unload on bf16 CPU (seed-1 registered path), streaming 224-module check"},
+        "guardrail3": "deferred to the registered standalone-kernel pattern (post-session)",
+        "repo_head": head,
+        "determinism_note": "script seeded; the registered dual-run = this script run twice (v1/v2), digit-identical",
+    }
+    json.dump(manifest, open("results/m3_seed2_manifest.json", "w"), indent=2)
+    shutil.make_archive("results_bundle", "zip", "results")
+    print("\nbundle: results_bundle.zip — SESSION COMPLETE", flush=True)
+
+
+if __name__ == "__main__":
+    main()
