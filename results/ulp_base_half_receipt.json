@@ -1,0 +1,61 @@
+{
+  "form": "base-half ULP survival under the RNE bf16 merge model",
+  "modules_checked": 224,
+  "per_type": {
+    "down_proj": {
+      "elements": 1879048192,
+      "erased_fraction": 0.12666581943631172,
+      "surviving_mass_fraction": 0.9930188509070668,
+      "max_abs_delta": 0.003342539770528674,
+      "max_abs_surviving": 0.0032958984375
+    },
+    "gate_proj": {
+      "elements": 1879048192,
+      "erased_fraction": 0.07526743678109986,
+      "surviving_mass_fraction": 0.9977113509930782,
+      "max_abs_delta": 0.008564379066228867,
+      "max_abs_surviving": 0.0086669921875
+    },
+    "k_proj": {
+      "elements": 134217728,
+      "erased_fraction": 0.1609826311469078,
+      "surviving_mass_fraction": 0.9863617191738201,
+      "max_abs_delta": 0.006575043313205242,
+      "max_abs_surviving": 0.006591796875
+    },
+    "o_proj": {
+      "elements": 536870912,
+      "erased_fraction": 0.07395816408097744,
+      "surviving_mass_fraction": 0.9975363884975148,
+      "max_abs_delta": 0.0030203829519450665,
+      "max_abs_surviving": 0.003021240234375
+    },
+    "q_proj": {
+      "elements": 536870912,
+      "erased_fraction": 0.11234866641461849,
+      "surviving_mass_fraction": 0.9937883790650027,
+      "max_abs_delta": 0.004826478660106659,
+      "max_abs_surviving": 0.0048828125
+    },
+    "up_proj": {
+      "elements": 1879048192,
+      "erased_fraction": 0.07303457334637642,
+      "surviving_mass_fraction": 0.997734904985299,
+      "max_abs_delta": 0.004934773780405521,
+      "max_abs_surviving": 0.00493621826171875
+    },
+    "v_proj": {
+      "elements": 134217728,
+      "erased_fraction": 0.08078831434249878,
+      "surviving_mass_fraction": 0.9968841910298715,
+      "max_abs_delta": 0.0036194331478327513,
+      "max_abs_surviving": 0.003662109375
+    }
+  },
+  "overall": {
+    "elements": 6979321856,
+    "erased_fraction": 0.09301053618009274,
+    "surviving_mass_fraction": 0.9964132035950758
+  },
+  "note": "hypothesis-level diagnostic (amendment section 7.3); the registered arms D/E/F remain the test"
+}

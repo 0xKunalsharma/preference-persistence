@@ -315,6 +315,32 @@ comparison is per-element against the base weight's own ULP.
   rounding thins them functionally is exactly what arm D (fp32-exact merge)
   measures. No registered conclusion is drawn from this diagnostic alone.
 
+#### Base half — EXECUTED 2026-12-25 (per-element against each weight's own ULP; supersedes the fixed-reference reading above)
+
+Method: for every target weight W (bf16-exact values) and post-scale delta
+d = 2.0·B@A (adapter-native F32), merged = RNE_bf16(W + d); surviving =
+merged − W; erased = (surviving == 0). Streaming per-tensor, 224/224 modules,
+CPU-only. Executed locally on the author's machine, streamed under memory
+pressure — no full model load; the 16 GB base never enters RAM.
+
+- **Overall: 9.30% of delta elements are fully erased by the bf16 merge;
+  99.64% of the delta's absolute mass survives in the stored merged weights.**
+- Per type (erased / surviving mass): down 12.7%/99.3%, gate 7.5%/99.8%,
+  k 16.1%/98.6%, o 7.4%/99.8%, q 11.2%/99.4%, up 7.3%/99.8%, v 8.1%/99.7%.
+- **CORRECTION of the adapter-half reading above:** the fixed-reference
+  comparison ("83% below the ULP at |W|≈0.1") overstated erasure — bf16's ULP
+  is magnitude-dependent, and the real per-element computation shows the bf16
+  merge PRESERVES the delta. The strong "bf16 grid eats the delta" hypothesis
+  is refuted at the storage stage by this receipt.
+- Updated hypothesis state (discipline unchanged): with the bf16 storage stage
+  largely innocent, the numerical suspicion concentrates on the int8
+  quantization/compute stage — both registered int8-compute collapsed arms
+  (B 0.2414, C 0.2455) pass the delta through an int8 weight grid whose
+  half-resolution sits near the delta's mean magnitude — which is exactly what
+  arm E (bf16-merged weights at bf16 compute) tests cleanly, and what arm D
+  (fp32-exact → int8) tests with exact arithmetic. The registered arms remain
+  the test; no registered conclusion is drawn from this diagnostic alone.
+
 ### 7.4 Declined checklist items (recorded with reasons)
 
 - **fp32-compute eval arm:** 32.1 GB does not fit the free hardware (VRAM note
