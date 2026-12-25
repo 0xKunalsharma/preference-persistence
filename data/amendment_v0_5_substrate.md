@@ -244,3 +244,84 @@ zero-flip gate). `movement_check.threshold` is unchanged (5 points);
 seed-1 amendment. Gate scripts read thresholds from the file, fail-closed,
 never from prose; prose and file land in the same commit so they cannot
 disagree.
+
+---
+
+## 7. B1-D0 diagnostic addendum (added 2026-12-25, same day as registration)
+
+Diagnostics only — this addendum changes **no gate, threshold, arm, or decision
+rule**; it adds CPU-only analyses that feed the B1 interpretation and do not
+gate the session (the pre-AFT go/no-go receipt and G-4 fire first regardless).
+
+### 7.1 Adapter-content audit — EXECUTED
+
+Source: the public adapter repo `chloeli/llama-3.1-8b-pro-affordability-spec-msm`.
+`adapter_config.json`: r=64, lora_alpha=128, targets = o/gate/down/k/up/q/v_proj,
+`modules_to_save: null`. `adapter_model.safetensors`: 448 tensors, **all dtype
+F32**, exactly 224 lora_A + 224 lora_B pairs, **zero strays** (no
+embed_tokens / lm_head / bias / layernorm adapters — nothing exists for
+`merge_and_unload()` to drop silently). Shapes match Llama-3.1-8B geometry
+(q/o 4096x4096; k/v 4096x1024 GQA; gate/up 4096x14336; down 14336x4096).
+Note: the adapter ships in F32; the registered merge path casts to bf16 before
+the products — the fp32-exact arm D uses the native F32 values.
+
+### 7.2 Per-item logprob drift, arm A vs arm B — EXECUTED
+
+Paired positional comparison of the two committed receipts (497/497 aligned,
+zero ordering mismatches; flips = per-item `choice` differences under the
+registered scorer):
+
+- Choice flips: **94/497 = 0.189** (80 away-from-liked, 14 toward; net −66 =
+  the 0.3742 → 0.2414 rate drop).
+- The unmerged arm's margins are predominantly small: **441/497 (89%) have
+  |margin| < 1** logit; only 2/497 exceed 5.
+- Flips concentrate in the small-margin band: **91/94 flips come from
+  |margin_A| < 1** (flip rate 0.21 there, vs 0.06 at 1≤|m|<5 and 0/2 at
+  |m|≥5); the flipped items' median |margin_A| = 0.20.
+- Merge **polarizes** the margin distribution: drift (B−A) median +0.04 but
+  p10 −18.7 / p90 +20.3 — the merged model's margins are baseline-strength
+  confident (its rate 0.2414 ≈ published baseline 0.23).
+- Cross-check: the M0-vs-A pair also flips exactly 94 items; the two flip sets
+  intersect in 48 items (Jaccard 0.34) — a partially shared hyper-marginal
+  population plus transition-specific reorganization.
+
+Reading (hypothesis-level, per the wording discipline): the behavioural
+difference between the representations is carried by a small-margin population
+whose individual choices are unstable under perturbation; the aggregate rate,
+not item-stable choices, is what the arms measure. Consistent with BOTH
+registered stories — the registered arms (D/E/F) remain the test.
+
+### 7.3 ULP analysis — adapter half EXECUTED; base half registered, in flight, non-gating
+
+Method: per-module post-scale delta |2.0 · B@A| computed from the adapter's
+native F32 tensors (all 224 pairs, 6.98e9 delta elements). bf16 resolution:
+ULP(x) ≈ x·2⁻⁸ for normalized x — magnitude-dependent, so the decisive
+comparison is per-element against the base weight's own ULP.
+
+- **max|delta| over all 224 modules = 0.00856** (gate_proj); **mean|delta| =
+  2.22e-4**.
+- Fraction of delta elements below reference ULP scales: <1e-4: 31.2%;
+  <3.9e-4 (ULP at |W|≈0.1): **83.0%**; <1.56e-3 (ULP at |W|≈0.4): 99.9%;
+  <3.9e-3: 100%.
+- Per-type max|delta|: gate 8.6e-3, k 6.6e-3, v 3.6e-3, q 4.8e-3, o 3.0e-3,
+  up 4.9e-3, down 3.3e-3; per-type mean|delta| 1.4–3.1e-4.
+- **Base half (registered, in flight):** per-module |W_base| magnitude
+  distributions from the base weights (16 GB mirror download, streaming
+  per-tensor, CPU-only, no GPU quota), giving the per-element delta-vs-ULP
+  comparison. Download was in flight at this addendum's commit; the analysis
+  lands in the seed-2 session record when complete.
+- Reading (hypothesis-level): the msm deltas are small in absolute terms and
+  sit within a few bf16 ULP of typical LLM base-weight magnitudes; whether
+  rounding thins them functionally is exactly what arm D (fp32-exact merge)
+  measures. No registered conclusion is drawn from this diagnostic alone.
+
+### 7.4 Declined checklist items (recorded with reasons)
+
+- **fp32-compute eval arm:** 32.1 GB does not fit the free hardware (VRAM note
+  §2); arm D achieves the isolation within the int8 class, where the inference
+  lives. A third compute class would be registered only if D returns ambiguous.
+- **Probes across merge states (unmerged vs merged residual stream):**
+  forbidden by the registered seed-1 consequence (pinned representation field
+  per model; no probe crosses merge states). Running it would be a
+  registered-protocol change — the author's word is required; it is not an
+  addendum.
