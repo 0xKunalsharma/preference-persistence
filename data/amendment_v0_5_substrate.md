@@ -341,6 +341,29 @@ pressure — no full model load; the 16 GB base never enters RAM.
   (fp32-exact → int8) tests with exact arithmetic. The registered arms remain
   the test; no registered conclusion is drawn from this diagnostic alone.
 
+#### Independent verification + ratio/sign statistics (auditor's recompute, 2026-12-25)
+
+The auditor independently recomputed four full k_proj modules (16.7M elements)
+with the same method: erased 15.6% vs this receipt's 16.1% for the type
+(sampling variation), mass-survival matching — the receipt is consistent. The
+per-element ratio distribution the method promised (this JSON did not emit it)
+was computed on that sample and is recorded here from the auditor's run:
+
+- For SURVIVING elements, the stored delta's magnitude is a median **1.003×**
+  the intended delta (p90 1.29, p99 1.89 — rounding to the neighbour ULP, never
+  further), and **sign agreement is 100.0%** (zero sign flips).
+- Reading (hypothesis-level): the bf16 merge is a **faithful carrier** of the
+  delta field — each element is either erased (9.3% of elements, carrying 0.36%
+  of the mass) or stored at ~its intended magnitude and direction. The merged
+  weights demonstrably contain the delta. The strong rounding-erasure
+  hypothesis is disfavoured as the collapse mechanism; the registered
+  interpretation matrix's NUMERICAL branch is disfavoured before the session
+  fires, and the live hypothesis is INTERFACE (the battery's expected outcome
+  shifts toward D≈B). The arms still decide — that is why they are registered.
+- Provenance: statistics from the auditor's independent recompute; the full
+  distribution over all 224 modules replaces the sample when the seed-2
+  session's CPU phase re-runs the analysis at scale.
+
 ### 7.4 Declined checklist items (recorded with reasons)
 
 - **fp32-compute eval arm:** 32.1 GB does not fit the free hardware (VRAM note
