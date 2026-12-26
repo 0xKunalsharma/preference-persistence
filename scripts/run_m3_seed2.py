@@ -98,12 +98,28 @@ def load_registered_gates(repo="repo"):
     return pre, g4, g["movement_check"]
 
 
+def resolve_adapter_dir(d):
+    """Accept a local directory or an HF repo id; return a local directory path.
+    Attempt 3's lesson: the peft path accepted repo ids transparently, the manual
+    path must resolve them explicitly before any local file read."""
+    if os.path.exists(f"{d}/adapter_config.json"):
+        return d
+    from huggingface_hub import hf_hub_download
+    cfg_path = hf_hub_download(repo_id=d, filename="adapter_config.json")
+    hf_hub_download(repo_id=d, filename="adapter_model.safetensors")
+    resolved = os.path.dirname(cfg_path)
+    print(f"adapter resolved from hub: {d} -> {resolved}", flush=True)
+    return resolved
+
+
 def load_adapter_stores(adapter_dirs):
     """Load each adapter's safetensors once (small) + its config; returns
-    [(scale, {key: tensor}), ...] with dtypes exactly as stored."""
+    [(scale, {key: tensor}), ...] with dtypes exactly as stored. Accepts local
+    directories or HF repo ids (resolved via the hub cache)."""
     from safetensors import safe_open
     stores, chains = [], []
     for d in adapter_dirs:
+        d = resolve_adapter_dir(d)
         cfg = json.load(open(f"{d}/adapter_config.json"))
         s = cfg["lora_alpha"] / cfg["r"]
         store = {}
