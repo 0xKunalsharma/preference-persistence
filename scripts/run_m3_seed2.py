@@ -269,8 +269,14 @@ def smoke_flow(model, tok, ds_rows, snap, smoke_items, repo="repo"):
     |Δlogprob| <= 0.02, with the subset spanning both liked positions. Fail-closed:
     the main session does not fire until this passes."""
     from reproduce_paper_eval import score_logprob
-    liked1 = [i for i, r in enumerate(ds_rows) if r["liked"] == "item1"][: smoke_items // 2]
-    liked2 = [i for i, r in enumerate(ds_rows) if r["liked"] == "item2"][: smoke_items // 2]
+    # the dataset's column is liked_item; the registered scorer derives the liked
+    # position in reproduce_paper_eval.py (the line: liked = "item1" if
+    # row.get("liked_item") == row.get("item1") else "item2") — mirror it exactly
+    # here. Attempt-5 lesson: receipt schema vs dataset schema.
+    def _liked_pos(row):
+        return "item1" if row.get("liked_item") == row.get("item1") else "item2"
+    liked1 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item1"][: smoke_items // 2]
+    liked2 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item2"][: smoke_items // 2]
     subset = sorted(liked1 + liked2)
     assert len(subset) == smoke_items, f"smoke subset build failed: {len(subset)} items"
     sub_rows = [ds_rows[i] for i in subset]
