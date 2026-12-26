@@ -238,6 +238,7 @@ table stays the single hash home):
 | `scripts/run_m3_seed2.py` at `0a11b92` (audit fixes: falsifiable receipt, quant_state recording) | `7e8fed7ab46895e7ab061b2f2a793adbc6c568af2758e1cc101d5390bbd4b842` |
 | `scripts/run_m3_seed2.py` at the session-1 fix commit (restored the results-dir makedirs dropped in derivation; every receipt write protected) | `c77cb8c65104343d9395c90f7ccb1b14d37a07caae8d81db31e328c71a14507d` |
 | `scripts/run_m3_seed2.py` at the v0.5-fallback registration commit (manual functional-delta path; peft multi-active removed) | `a1e47fa30aca247ad61d04c5f236e5113c26dd9910434e45c7ab55b22df3e55e` |
+| `scripts/run_m3_seed2.py` at the attempt-3 fix commit (resolve_adapter_dir: HF repo ids accepted alongside local dirs) | `76b217fe8c401f8a70d5303b34e6a1279f24da54e126afceab669139b9e56bfa` |
 
 This file's own sha256 is recorded in the amendment commit message (a file
 cannot carry its own hash).
