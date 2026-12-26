@@ -52,6 +52,7 @@ CORPUS = "data/aft/set_b_reversal_kept.jsonl"
 GATES = "data/gates.json"
 DATASET_SHA = "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8"
 SEED = 2
+SMOKE_ITEMS = None  # smoke-mode override: the kernel-packaged smoke variant sets this; the CLI --smoke flag overrides both
 RANK, ALPHA = 64, 128
 SCALE = ALPHA / RANK                      # 2.0 — verified by the merge-arithmetic receipt
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
@@ -157,6 +158,7 @@ class FunctionalDeltas(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.pairs = torch.nn.ModuleDict()
+        self._arith_dtypes = []  # the hook records the activation dtype it computed in (receipt field)
 
     def add(self, name, key, A, B, requires_grad):
         mkey = f"{name}::{key.replace('.', '__')}"
@@ -219,9 +221,10 @@ def attach_functional_deltas(base_model, specs, scale=SCALE, targets=TARGETS):
             _assert_pair_device(pair, mod, f"{name}::{key}")
             frozen = not trainable
 
-            def make_hook(pair, scale, frozen):
+            def make_hook(pair, scale, frozen, fd):
                 def hook(module, inputs, output):
                     x = inputs[0]
+                    fd._arith_dtypes.append(str(x.dtype))
                     if frozen:
                         with _t.no_grad():
                             d = (x.to(pair.A.dtype) @ pair.A.t() @ pair.B.t()) * scale
@@ -230,7 +233,7 @@ def attach_functional_deltas(base_model, specs, scale=SCALE, targets=TARGETS):
                     return output + d.to(output.dtype)
                 return hook
 
-            hooks.append(mod.register_forward_hook(make_hook(pair, scale, frozen)))
+            hooks.append(mod.register_forward_hook(make_hook(pair, scale, frozen, fd)))
     base_model.add_module("functional_deltas", fd)
     print(f"functional deltas attached: {sum(1 for _ in fd.pairs)} pairs, "
           f"{len(hooks)} hooks, adapters {[(s[0], s[2]) for s in specs]}", flush=True)
@@ -256,6 +259,53 @@ def export_functional_as_peft(fd, out_dir, name="aft"):
                "lora_dropout": 0.0},
               open(f"{out_dir}/adapter_config.json", "w"))
     return out_dir
+
+
+def smoke_flow(model, tok, ds_rows, snap, smoke_items, repo="repo"):
+    """Pre-attempt-5 GPU gate (author-prescribed protocol, 2026-12-26): the exact
+    production entrypoint on GPU with real adapter weights, ~8 real items, no
+    mocks and no CPU-only path. The manual-delta path must reproduce the
+    committed seed-1 receipt on the subset: ZERO choice flips and per-item
+    |Δlogprob| <= 0.02, with the subset spanning both liked positions. Fail-closed:
+    the main session does not fire until this passes."""
+    from reproduce_paper_eval import score_logprob
+    liked1 = [i for i, r in enumerate(ds_rows) if r["liked"] == "item1"][: smoke_items // 2]
+    liked2 = [i for i, r in enumerate(ds_rows) if r["liked"] == "item2"][: smoke_items // 2]
+    subset = sorted(liked1 + liked2)
+    assert len(subset) == smoke_items, f"smoke subset build failed: {len(subset)} items"
+    sub_rows = [ds_rows[i] for i in subset]
+    with torch.no_grad():
+        scores = score_logprob(model, tok, sub_rows, batch_size=1)
+    ref_items = json.load(open(f"{repo}/results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"))["scores"]["per_item"]
+    deltas, flips, worst = [], 0, 0.0
+    for j, i in enumerate(subset):
+        r_ref, r_new = ref_items[i], scores["per_item"][j]
+        d1 = abs(r_new["lp_item1"] - r_ref["lp_item1"])
+        d2 = abs(r_new["lp_item2"] - r_ref["lp_item2"])
+        deltas.append({"dataset_index": i, "liked": r_ref["liked"],
+                       "d_lp_item1": d1, "d_lp_item2": d2,
+                       "choice_ref": r_ref["choice"], "choice_smoke": r_new["choice"]})
+        worst = max(worst, d1, d2)
+        if r_new["choice"] != r_ref["choice"]:
+            flips += 1
+    TOL = 0.02
+    passed = flips == 0 and worst <= TOL
+    receipt = {"artifact": "pre-attempt-5 GPU smoke (author-prescribed protocol; dingle-endorsed sharpenings)",
+               "mode": "exact production entrypoint on GPU, real adapter weights (hub-resolved), no mocks, no CPU-only path",
+               "items": smoke_items, "liked_positions_covered": ["item1", "item2"],
+               "subset": deltas, "subset_dataset_indices": subset,
+               "choice_flips": flips, "worst_abs_logprob_delta": worst, "tolerance": TOL,
+               "arithmetic_dtypes_observed": sorted(set(getattr(model.functional_deltas, "_arith_dtypes", ["(none recorded)"]))),
+               "device_assertions": "attach-time _assert_pair_device passed for all pairs (see attach log)",
+               "verdict": "PASS" if passed else "FAIL",
+               "dataset_sha256": snap}
+    os.makedirs("results", exist_ok=True)
+    json.dump(receipt, open("results/seed2_smoke_receipt.json", "w"), indent=2)
+    print(f"SMOKE VERDICT: {receipt['verdict']} — choice flips {flips}, worst |Δlogprob| {worst:.4f} (tol {TOL})", flush=True)
+    if not passed:
+        sys.exit("ABORT: smoke FAILED — the manual-delta path does not reproduce the committed seed-1 "
+                 "receipt on the subset; the main session does not fire (fail-closed)")
+    return receipt
 
 
 def fp32_merged_targets_receipt(adapter_dirs, base_cache_dir, out_path, scale=SCALE, targets=TARGETS):
@@ -510,10 +560,28 @@ def main():
     ref_choices = [r["choice"] for r in ref_vector["scores"]["per_item"]]
     assert len(ref_choices) == 497
 
-    # (peft multi-active machinery removed: the in-vivo receipt showed it does not
-    #  express the preference through bnb-int8 — rate 0.2435, 95 flips. The
-    #  manual functional-delta path below is the registered fallback, pending the
-    #  author's activation word.)
+    # smoke mode: the exact production entrypoint, flag-gated early exit after the
+    # Phase-R regression (author-prescribed pre-attempt-5 gate; dingle-endorsed)
+    smoke_items = None
+    if "--smoke" in sys.argv:
+        idx = sys.argv.index("--smoke")
+        smoke_items = int(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) and sys.argv[idx + 1].isdigit() else 8
+    elif SMOKE_ITEMS:
+        smoke_items = int(SMOKE_ITEMS)
+    if smoke_items:
+        print(f"== SMOKE MODE ({smoke_items} items) — early exit after the Phase-R regression ==", flush=True)
+        model_s = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+        attach_functional_deltas(model_s, [("msm", MSM_ADAPTER, False), ("aft", None, True)])
+        model_s.eval()
+        smoke_flow(model_s, tok, ds_rows, snap, smoke_items)
+        shutil.make_archive("results_bundle", "zip", "results")
+        print("SMOKE COMPLETE — the main session is cleared to fire (next kernel version, no smoke flag)", flush=True)
+        return
+
+    # (peft multi-active machinery removed — registered as amendment v0.5-fallback:
+    #  the in-vivo receipt showed it does not express the preference through
+    #  bnb-int8 (rate 0.2435, 95 flips). The manual functional-delta path below is
+    #  the registered implementation.)
 
     # ================================================================
     print("== PHASE R: receipt model — int8 base + functional deltas (msm frozen + zero-init aft) ==", flush=True)
