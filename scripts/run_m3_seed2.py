@@ -164,6 +164,16 @@ class FunctionalDeltas(torch.nn.Module):
         return self.pairs[mkey]
 
 
+def _assert_pair_device(pair, module, label):
+    """Attach-time device alignment check (the attempt-4 seam, made fail-closed):
+    a functional pair must sit on the same device as the weight of the module it
+    serves — device_map splits layers across both T4s."""
+    wdev = module.weight.device
+    if pair.A.device != wdev or pair.B.device != wdev:
+        sys.exit(f"ABORT: functional pair {label} sits on {pair.A.device}/{pair.B.device} "
+                 f"but its target module's weight is on {wdev} — device-split seam")
+
+
 def attach_functional_deltas(base_model, specs, scale=SCALE, targets=TARGETS):
     """Manual functional-delta path (registered amendment section 1.1, path 2) —
     activates ONLY on the author's registered fallback decision. In-vivo receipt
@@ -201,6 +211,12 @@ def attach_functional_deltas(base_model, specs, scale=SCALE, targets=TARGETS):
                 A = stores[ak].float()
                 B = stores[bk].float()
             pair = fd.add(name, key, A, B, trainable)
+            # device placement: the pair serves THIS module — sit on its weight's
+            # device (device_map splits layers across both T4s; the attempt-4 seam)
+            dev = mod.weight.device
+            pair.A.data = pair.A.data.to(dev)
+            pair.B.data = pair.B.data.to(dev)
+            _assert_pair_device(pair, mod, f"{name}::{key}")
             frozen = not trainable
 
             def make_hook(pair, scale, frozen):

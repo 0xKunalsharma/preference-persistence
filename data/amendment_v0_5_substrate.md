@@ -197,9 +197,12 @@ real repo ids resolved the way the GPU code will resolve them (hub download
 path included), the real committed `data/gates.json`, the real dataset
 fingerprints, real receipt formats. Where the production input is GPU-only (the
 real stacked forward on real weights), the CPU smoke validates everything up to
-that boundary and the session's own registered gate (G-4) is the boundary's
-arbiter. The base-half ULP work already demonstrated real-input CPU analysis
-runs on the author's machine.
+that boundary and the session's own registered gate (G-4) is the boundary's arbiter.
+The base-half ULP work already demonstrated real-input CPU analysis runs on the
+author's machine. The rule extends to **production topology**: device placement,
+sharding, and dispatch — after attach, every functional pair must sit on its
+target module's weight device (asserted at attach time, fail-closed; the
+attempt-4 seam).
 
 ### 4.1 Runner provenance (committed before derivation)
 
