@@ -184,6 +184,23 @@ readout is already part of seed-2's post eval — no extra run.
 - Probes: representation stays a pinned registry field per model; no probe
   crosses merge states.
 
+### 3.3 Smoke discipline (added 2026-12-26, after attempts 1-3)
+
+Standing rule for every derived runner and every local verification: **smoke
+against production inputs wherever CPU-feasible.** Attempts 1-3 each died in the
+staging-vs-production seam — filesystem layout (the dropped results-dir
+makedirs), real weights vs tiny model (the peft multi-active in-vivo failure the
+CPU pre-flight structurally could not catch), repo id vs local path (the
+adapter loader's FileNotFoundError) — and each time the local smoke passed
+because its *inputs* were shaped differently than the kernel's. Concretely:
+real repo ids resolved the way the GPU code will resolve them (hub download
+path included), the real committed `data/gates.json`, the real dataset
+fingerprints, real receipt formats. Where the production input is GPU-only (the
+real stacked forward on real weights), the CPU smoke validates everything up to
+that boundary and the session's own registered gate (G-4) is the boundary's
+arbiter. The base-half ULP work already demonstrated real-input CPU analysis
+runs on the author's machine.
+
 ### 4.1 Runner provenance (committed before derivation)
 
 The v-final seed-1 runner is under version control as of this amendment:
