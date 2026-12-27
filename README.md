@@ -81,11 +81,13 @@ spec"), adapter configs' base field, and the discriminator (raw+MSM gap 0.006
 vs the 0.38 anchor; IT+MSM 0.0198 — within the pre-registered ±0.02, resolved
 by the provenance receipts).
 
-**P1 confirmatory gate: PASS** — Δ(M1−M0) = +0.1449 (published expectation
+**P1 reproduction check: PASS** — Δ(M1−M0) = +0.1449 (published expectation
 +0.15; registered minimum +0.08), 90% cluster-bootstrap CI [+0.1107, +0.1791],
-paired n = 497, 351 clusters, B = 10000. The gate chain was independently
-reproduced from a clean checkout before the verdict was
-accepted.
+paired n = 497, 351 clusters, B = 10000. Read this as what it is: the instrument
+calibrated against the published anchor on the original checkpoint pair. It is
+**not** a result for this study's hypothesis — the confirmatory M3-vs-M4 run has
+not been executed. Seed 1 is complete and reported below; seed 2 is staged
+behind the registered substrate amendment.
 
 **M3 seed-1 complete** (first trained run, movement check): verdict **MOVED**
 (|Δ| = 17.3 points vs the registered M1 rate 0.3742, direction = reversal as
