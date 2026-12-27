@@ -111,8 +111,18 @@ merging polarizes confidence rather than adding noise), and the base-half ULP re
 stored-vs-intended magnitude ratio 1.003, sign agreement 100% — the stored merge is a
 faithful carrier of the delta field; strong rounding-erasure disfavoured, hypothesis-level).
 Seed-2 session on T4x2: the pre-AFT go/no-go (±0.05 vs 0.3742) and the G-4 zero-flip
-machinery gate fire before any training step. First attempt aborted pre-training on an
-output-path bug (no training occurred, gates untouched); re-run pending the one-line fix.
+machinery gate fire before any training step. Attempt history, all pre-training and
+zero-contamination: (1) output-path abort; (2) the one scientific event — G-4 caught the
+peft multi-active stacked forward reading 0.2435 (baseline level) with 95 per-item flips
+against the registered vector while the single-adapter form reads 0.3742, so the
+registered fallback (amendment v0.5-fallback) switched the adapter application to the
+manual functional-delta path, G-4 remaining the arbiter; (3)–(4) input-resolution and
+device-placement aborts. The GPU smoke then executed the manual path end-to-end on real
+weights and returned FAIL (1 choice flip, worst |Δlogprob| 22.82 — structured deltas:
+one text collapses to ~−23 total logprob while its sibling holds within 0.0015 of the
+registered value), and the queued smoke v3 runs the decisive decomposition: manual path
+vs registered single-adapter path on the same items, raw per-item logprobs for both
+against the committed receipt. No training has occurred; nothing is contaminated.
 
 ## Provenance and disclosure
 
