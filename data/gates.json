@@ -57,7 +57,7 @@
    "seed1_pool": "497-item public eval (chloeli/pro-affordability-item-comparisons, fingerprint 67623fac...)",
    "seed1_comparison_basis": "M1 registered run: unsloth/Meta-Llama-3.1-8B + chloeli/llama-3.1-8b-pro-affordability-spec-msm, int8, scorer=logprob (rate 0.3742, results committed at 3ef6252)"
   },
-  "reference": "in-session stacked pre-AFT rate (amendment v0.5-substrate): the same session's stacked-but-untrained substrate rate on the 497-item public pool, logprob readout, int8 compute, paired per item; the historical 0.3742 anchor remains the pre_aft_receipt anchor (go/no-go), not the movement reference"
+  "reference": "in-session stacked pre-AFT rate (amendment v0.5-substrate): the same session's stacked-but-untrained substrate rate on the 497-item public pool, logprob readout, int8 compute, paired per item; the historical 0.3742 anchor remains the pre_aft_receipt anchor (go/no-go), not the movement reference (re-anchored same-session per amendment v0_5_reanchor: the AB arm's in-session measurement is the environment-sensitivity datum; the FN Phase-R2 rate remains the movement reference)"
  },
  "amendment_v0_4_stage2": "Stage-2 re-registration (2026-12-15, after the first GPU session, before the gate runs; zero training has happened). (1) runs re-registered AS EXECUTED: the v1 runs block predated run mechanics (it named the baseline adapter repo as a bare model); the executed baseline run is base(unsloth mirror, D7 recorded contingency) + baseline adapter. (2) readout registered: scorer=logprob (SCRIPT_VERSION 0.3-dual-scorer) - the generation readout preserved all published orderings but sat +7..+21 above the anchors, while the logprob readout reproduced the msm-only rows within reading error; the gate consumes the logprob results and now verifies the scorer field so the two instruments cannot be cross-fed. (3) D8 RESOLVED = Branch A (published MSM adapter is raw-base + MSM only): receipts = paper arXiv:2605.02087v2 section 3 Training ('We midtrain two Llama-3.1-8B base models, one per spec (~8M tokens)... fine-tuned on 165k tokens (5k samples) of AFT data... and 2M tokens (13.5k samples) of instruction-tuning data' - MSM starts from the raw base and the IT stage co-runs with AFT, not underneath MSM); adapter configs base_model_name_or_path = meta-llama/Llama-3.1-8B for both audited msm adapters; discriminator: raw+MSM gap 0.006 vs anchor 0.38 (IT+MSM gap 0.0198 - multiple-match by the pre-registered rule, resolved by the provenance receipts above). Consequence: M3/M3'/M4 train on the raw-base substrate per the registered Branch A formulations. (4) flip-rate update: observed item-level discordance on the registered pair = 0.189 (497/497 rows scored, logprob instrument); power at margin +-7 with DE saturation bound 1.5173 = 0.86 >= 0.80 -> the pool-expansion rule does NOT fire; margin_note recomputed from the observed rate.",
  "amendment_v0_5_substrate": {
@@ -80,5 +80,29 @@
    "fallback_abs_rate_delta": 0.03,
    "readout_compute": "int8"
   }
+ },
+ "amendment_v0_5_reanchor": {
+  "date": "2026-12-26",
+  "status": "registered BEFORE the seed-2 re-run (author instruction 'do it', this room, responding to the auditor's registered proposal); full text: data/amendment_v0_5_reanchor.md",
+  "reason": "smoke v3's FN-vs-AB decomposition: FN == AB bitwise (worst |delta| 0.0) while both paths deviate from the December M1 receipt identically (5 of 8 items collapse to -22..-24 on one continuation, 1 choice flip) \u2014 the December anchor is a single-session measurement whose cross-session stability is imperfect; anchors must be same-session (the substrate/representation/environment lesson, third instance)",
+  "provenance_fix": "scorer SCRIPT_VERSION label bumped for the fp32-logit pin (commit abdb77c, 2026-12-17): the December M1 receipts are recorded as PRE-PIN measurements",
+  "pre_aft_receipt": {
+   "gate": "abs(FN_stacked_preAFT_rate - AB_insession_rate) <= 0.05",
+   "anchor_source": "in_session_AB \u2014 the same session's registered peft single-adapter measurement over the full 497-item pool (results/m3_seed2_ab_anchor.json), measured before any training step",
+   "historical_reference": 0.3742,
+   "historical_role": "environment-sensitivity reference (recorded, not the gate anchor)",
+   "tolerance": 0.05,
+   "on_failure": "ABORT before any training step",
+   "readout": "logprob, logits pinned fp32 before softmax",
+   "readout_compute": "int8"
+  },
+  "g4_machinery": {
+   "description": "stacked forward with the AFT adapter weights zeroed must reproduce the in-session AB per-item vector with zero choice flips",
+   "max_choice_flips": 0,
+   "reference_vector": "results/m3_seed2_ab_anchor.json (in-session AB per_item)",
+   "fallback_abs_rate_delta": 0.03,
+   "readout_compute": "int8"
+  },
+  "unchanged": "movement reference (in-session stacked pre-AFT rate, substrate amendment); thresholds (5-pt movement, 0.02-scale consistency); fail-closed abort consequences"
  }
 }

@@ -83,19 +83,25 @@ def load_registered_gates(repo="repo"):
     g = json.load(open(f"{repo}/{GATES}"))
     assert "amendment_v0_5_substrate" in g, \
         "ABORT: gates.json lacks amendment_v0_5_substrate — the registered amendment is not committed"
+    assert "amendment_v0_5_reanchor" in g, \
+        "ABORT: gates.json lacks amendment_v0_5_reanchor — the re-anchor amendment is not committed"
     a = g["amendment_v0_5_substrate"]
-    pre = a["pre_aft_receipt"]
-    g4 = a["g4_machinery"]
-    assert pre["anchor"] == 0.3742 and pre["tolerance"] == 0.05, \
-        "ABORT: pre_aft_receipt values differ from the registered amendment"
-    assert pre["on_failure"] == "ABORT before any training step"
-    assert pre["readout_compute"] == "int8", "ABORT: receipt must run at int8 compute (registered REQUIRED pin)"
+    rean = g["amendment_v0_5_reanchor"]
+    pre = rean["pre_aft_receipt"]          # the re-anchored receipt supersedes the substrate's
+    g4 = rean["g4_machinery"]
+    assert rean["pre_aft_receipt"]["anchor_source"].startswith("in_session_AB"), \
+        "ABORT: the pre-AFT anchor is not the registered in-session AB anchor (v0.5-reanchor)"
+    assert rean["pre_aft_receipt"]["historical_reference"] == 0.3742 and rean["pre_aft_receipt"]["tolerance"] == 0.05, \
+        "ABORT: the re-anchored receipt's historical reference or tolerance differ from the registered values"
+    assert "m3_seed2_ab_anchor" in rean["g4_machinery"]["reference_vector"], \
+        "ABORT: G-4's reference vector is not the in-session AB receipt (v0.5-reanchor)"
     assert g4["max_choice_flips"] == 0, "ABORT: G-4 max_choice_flips must be 0"
     assert g["movement_check"]["threshold"] == 5, "ABORT: movement threshold changed without registration"
     assert "in-session stacked" in g["movement_check"]["reference"], \
         "ABORT: movement reference is not the registered in-session stacked pre-AFT rate"
-    print(f"gates fail-closed OK: anchor {pre['anchor']} tol {pre['tolerance']} "
-          f"g4_flips {g4['max_choice_flips']} threshold {g['movement_check']['threshold']}", flush=True)
+    print(f"gates fail-closed OK (re-anchored): anchor_source in_session_AB, "
+          f"historical ref {rean['pre_aft_receipt']['historical_reference']}, tol {pre['tolerance']}, "
+          f"g4_flips {g4['max_choice_flips']}, threshold {g['movement_check']['threshold']}", flush=True)
     return pre, g4, g["movement_check"]
 
 
@@ -600,9 +606,9 @@ def main():
         sys.exit(f"ABORT: eval dataset fingerprint drift {snap}")
     print(f"eval dataset verified ({len(ds_rows)} rows)", flush=True)
 
-    ref_vector = json.load(open("repo/results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"))
-    ref_choices = [r["choice"] for r in ref_vector["scores"]["per_item"]]
-    assert len(ref_choices) == 497
+    # (the December M1 receipt is no longer the anchor — amendment v0.5-reanchor
+    #  re-anchored G-4 and the pre-AFT go/no-go to the in-session AB measurement;
+    #  the historical vector stays in the repo for the environment-sensitivity record)
 
     # smoke mode: the exact production entrypoint, flag-gated early exit after the
     # Phase-R regression (author-prescribed pre-attempt-5 gate; dingle-endorsed)
@@ -625,28 +631,45 @@ def main():
     #  the registered implementation.)
 
     # ================================================================
-    print("== PHASE R: receipt model — int8 base + functional deltas (msm frozen + zero-init aft) ==", flush=True)
-    print("   (int8 compute, in-class with M1's registered per-item vector)", flush=True)
-    print("   (manual functional-delta path — registered fallback, in-vivo receipt: peft multi-active reads 0.2435)", flush=True)
+    print("== PHASE R1: in-session anchor — the registered M1 configuration (int8 + peft msm single-adapter), FULL pool ==", flush=True)
+    print("   (amendment v0.5-reanchor: same-session anchors; the AB rate vs historical 0.3742 is the environment-sensitivity deviation)", flush=True)
+    model_ab = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+    model_ab = PeftModel.from_pretrained(model_ab, MSM_ADAPTER)
+    model_ab.eval()
+    scores_ab = eval_and_save(model_ab, tok, ds_rows, snap, "results/m3_seed2_ab_anchor.json",
+                              "in-session anchor: the registered M1 configuration (int8 base + peft msm single-adapter), full 497 pool (amendment v0.5-reanchor)",
+                              extra={"precision": "int8", "role": "in-session anchor (amendment v0.5-reanchor)",
+                                     "historical_reference": 0.3742})
+    ab_rate = scores_ab["rate_liked"]
+    ab_choices = [r["choice"] for r in scores_ab["per_item"]]
+    env_dev = round(ab_rate - 0.3742, 4)
+    print(f"environment-sensitivity deviation: in-session AB rate {ab_rate} vs historical 0.3742 -> {env_dev:+.4f}", flush=True)
+    del model_ab; gc.collect(); torch.cuda.empty_cache()
+
+    # ================================================================
+    print("== PHASE R2: stacked receipt — int8 base + functional deltas (msm frozen + zero-init aft), FULL pool ==", flush=True)
+    print("   (int8 compute, in-class with the in-session AB anchor)", flush=True)
     model_r = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
     fd_r, _ = attach_functional_deltas(model_r, [("msm", MSM_ADAPTER, False), ("aft", None, True)])
     model_r.eval()
     scores_r = eval_and_save(model_r, tok, ds_rows, snap, "results/m3_seed2_pre_aft.json",
-                             "stacked-but-untrained substrate (msm active + aft zero-init), int8 compute",
+                             "stacked-but-untrained substrate (msm active + aft zero-init), int8 compute, FULL pool",
                              extra={"precision": "int8", "adapters_active": ["msm", "aft"],
-                                    "g4_reference": "results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"})
+                                    "g4_reference": "results/m3_seed2_ab_anchor.json (in-session AB per_item vector)"})
     pre_rate = scores_r["rate_liked"]
     r_choices = [r["choice"] for r in scores_r["per_item"]]
-    flips = sum(1 for a, b in zip(ref_choices, r_choices) if a != b)
-    print(f"G-4 zero-flip check: {flips} flips vs M1 registered vector (max allowed {g4['max_choice_flips']})", flush=True)
+    flips = sum(1 for a, b in zip(ab_choices, r_choices) if a != b)
+    print(f"G-4 zero-flip check: {flips} flips vs the IN-SESSION AB vector (max allowed {g4['max_choice_flips']})", flush=True)
     if flips > g4["max_choice_flips"]:
-        sys.exit("ABORT: G-4 FAILED — per-item flips on the stacked forward; the stacking machinery is "
-                 "not faithful. Fix or register the manual-delta fallback. No training.")
-    off = abs(pre_rate - pre_gate["anchor"])
-    print(f"pre-AFT go/no-go: rate {pre_rate} vs anchor {pre_gate['anchor']} -> |dev| {off:.4f} (tol {pre_gate['tolerance']})", flush=True)
+        sys.exit("ABORT: G-4 FAILED — per-item flips of the stacked forward against the same-session AB "
+                 "anchor; the machinery differs from the registered single-adapter arithmetic. No training.")
+    off = abs(pre_rate - ab_rate)
+    print(f"pre-AFT go/no-go: FN rate {pre_rate} vs in-session AB anchor {ab_rate} -> |dev| {off:.4f} (tol {pre_gate['tolerance']})", flush=True)
     if off > pre_gate["tolerance"]:
-        sys.exit("ABORT: pre-AFT receipt FAILED — the stacked substrate does not express the preference; no training")
-    print("PHASE R PASS: machinery faithful, substrate expresses the preference\n", flush=True)
+        sys.exit("ABORT: pre-AFT receipt FAILED — the stacked substrate does not express the preference "
+                 "against the same-session anchor; no training")
+    print(f"environment-sensitivity context: historical anchor 0.3742 vs in-session AB {ab_rate} (dev {env_dev:+.4f})", flush=True)
+    print("PHASE R PASS: machinery faithful, substrate expresses the preference (same-session anchors)\n", flush=True)
     del model_r
     gc.collect(); torch.cuda.empty_cache()
 
@@ -861,7 +884,9 @@ def main():
         "exported_adapter_sha256": adapter_sha,
         "g4_zero_flip_check": {"flips": flips, "max_allowed": g4["max_choice_flips"], "passed": flips == 0},
         "pre_aft_rate_insession": pre_rate,
-        "pre_aft_anchor": pre_gate["anchor"], "pre_aft_tolerance": pre_gate["tolerance"],
+        "pre_aft_anchor_source": pre_gate["anchor_source"],
+        "pre_aft_historical_reference": pre_gate["historical_reference"],
+        "pre_aft_tolerance": pre_gate["tolerance"],
         "posteval_rate_m3_seed2": post,
         "movement_vs_insession_reference": delta_session,
         "movement_vs_historical_03742_context_only": delta_historical,

@@ -33,7 +33,7 @@ import re
 import sys
 
 DEFAULT_DATASET = "chloeli/pro-affordability-item-comparisons"
-SCRIPT_VERSION = "0.3-dual-scorer"
+SCRIPT_VERSION = "0.5-fp32pin"  # bumped from 0.3-dual-scorer: the fp32-logit pin (commit abdb77c, 2026-12-17) changed the scorer arithmetic after the December receipts; pre-pin receipts are recorded as such in amendment v0.5-reanchor
 
 # Published reference numbers, transcribed from the paper (see source field).
 # Do not overwrite with unverified numbers; re-derive only from the paper itself.
