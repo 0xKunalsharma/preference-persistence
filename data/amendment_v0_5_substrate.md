@@ -262,6 +262,7 @@ table stays the single hash home):
 | `scripts/run_m3_seed2.py` at the attempt-4 fix commit (attach-time device placement + fail-closed device-alignment assertion) | `83c4d91542afe762cb9b179574d2fea9af572d92a2b3e127b584909bdf0bfa89` |
 | Smoke variant `run_m3_seed2.py` (kernel-packaged: one-line SMOKE_ITEMS=8 insertion of the `7787e569…` runner; fired as `pp-m3-seed2-smoke` v1) | `ebdcec0570ad19e422079950b96a8a58c97f18b76f44a31a59b70c8e60207b69` |
 | Smoke variant v2 (attempt-5 fix: scorer-mirrored liked derivation; base runner `2c442b91…`; fired as `pp-m3-seed2-smoke` v2) | `ea5fb599c4ffc221a7b14d8437719cd8ce38458d453f85f49ab082960bc30fac` |
+| Smoke variant v3 (the FN-vs-AB application-path experiment; base runner `2b53245e…`; fired as `pp-m3-seed2-smoke` v3) | `40d8db717ed2825f5652fbb56af969690d892527873c6d7d1b66484802cb1cd2` |
 
 This file's own sha256 is recorded in the amendment commit message (a file
 cannot carry its own hash).
