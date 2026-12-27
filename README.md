@@ -142,6 +142,10 @@ CC-BY-4.0 on Hugging Face.
 }
 ```
 
+## Acknowledgments
+
+Early design discussions shaped two parts of this study. Questions raised at that stage about how the MSM trait should actually be measured moved the protocol from probing the preference to training probes at the preference-alive checkpoint and treating transfer failure as a change in decodability rather than evidence of erasure. The matched-dose recovery-speed test grew out of the same conversation, as a way to check whether a preference returns *faster* after reversal and not only whether it returns. Thanks to the researcher who gave that feedback at the design stage.
+
 ## Review status
 
 No external review has been received. The deposit is a pre-registered record, not a peer-reviewed publication, and interface dependence remains a working hypothesis rather than a finding. Reviewer feedback will be posted in [REVIEWS.md](REVIEWS.md) with a point-by-point response.
