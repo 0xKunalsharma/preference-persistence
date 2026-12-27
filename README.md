@@ -142,3 +142,6 @@ CC-BY-4.0 on Hugging Face.
 }
 ```
 
+## Review status
+
+No external review has been received. The deposit is a pre-registered record, not a peer-reviewed publication, and interface dependence remains a working hypothesis rather than a finding. Reviewer feedback will be posted in [REVIEWS.md](REVIEWS.md) with a point-by-point response.
