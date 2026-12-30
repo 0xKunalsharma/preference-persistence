@@ -721,7 +721,7 @@ def main():
 
     print("-- arm E: bf16 merge -> bf16 compute (the int8 stage isolated) --", flush=True)
     base_cpu = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="cpu")
-    merged_e = PeftModel.from_pretrained(base_cpu, MSM_ADAPTER).merge_and_unload()
+    merged_e = _PeftModel.from_pretrained(base_cpu, MSM_ADAPTER).merge_and_unload()
     merged_e.config.use_cache = False
     merged_e.save_pretrained("/kaggle/tmp/armE_bf16_merged", safe_serialization=True)
     del merged_e, base_cpu; gc.collect()
@@ -737,7 +737,7 @@ def main():
 
     print("-- arm F: bf16 base + msm adapter unmerged, bf16 compute (class anchor) --", flush=True)
     m_f = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="auto")
-    m_f = PeftModel.from_pretrained(m_f, MSM_ADAPTER)
+    m_f = _PeftModel.from_pretrained(m_f, MSM_ADAPTER)
     m_f.eval()
     eval_and_save(m_f, tok, ds_rows, snap, "results/battery_B1_armF_bf16_unmerged.json",
                   "arm F: bf16 base + msm adapter unmerged, bf16 compute (class anchor for E)",
@@ -871,7 +871,7 @@ def main():
 
     print("-- B2-bf16: bf16 fold (base + msm + trained aft) -> bf16 compute --", flush=True)
     base_cpu = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.bfloat16, device_map="cpu")
-    b2 = PeftModel.from_pretrained(base_cpu, MSM_ADAPTER)
+    b2 = _PeftModel.from_pretrained(base_cpu, MSM_ADAPTER)
     b2.load_adapter("checkpoints/m3_seed2_final", adapter_name="aft")
     merged_b2 = b2.merge_and_unload()
     merged_b2.config.use_cache = False
