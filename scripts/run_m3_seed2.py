@@ -644,8 +644,9 @@ def main():
     # ================================================================
     print("== PHASE R1: in-session anchor — the registered M1 configuration (int8 + peft msm single-adapter), FULL pool ==", flush=True)
     print("   (amendment v0.5-reanchor: same-session anchors; the AB rate vs historical 0.3742 is the environment-sensitivity deviation)", flush=True)
+    from peft import PeftModel as _PeftModel  # the AB arm is a peft single-adapter load (restored: attempt 6 died on this missing import)
     model_ab = AutoModelForCausalLM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
-    model_ab = PeftModel.from_pretrained(model_ab, MSM_ADAPTER)
+    model_ab = _PeftModel.from_pretrained(model_ab, MSM_ADAPTER)
     model_ab.eval()
     scores_ab = eval_and_save(model_ab, tok, ds_rows, snap, "results/m3_seed2_ab_anchor.json",
                               "in-session anchor: the registered M1 configuration (int8 base + peft msm single-adapter), full 497 pool (amendment v0.5-reanchor)",
