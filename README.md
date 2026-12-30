@@ -120,9 +120,19 @@ manual functional-delta path, G-4 remaining the arbiter; (3)–(4) input-resolut
 device-placement aborts. The GPU smoke then executed the manual path end-to-end on real
 weights and returned FAIL (1 choice flip, worst |Δlogprob| 22.82 — structured deltas:
 one text collapses to ~−23 total logprob while its sibling holds within 0.0015 of the
-registered value), and the queued smoke v3 runs the decisive decomposition: manual path
-vs registered single-adapter path on the same items, raw per-item logprobs for both
-against the committed receipt. No training has occurred; nothing is contaminated.
+registered value), and smoke v3 ran the decisive decomposition: the manual
+functional-delta path and the registered peft single-adapter path agree **bitwise**
+(worst |Δ| = 0.0) while both deviate identically from the December anchor receipt
+(5 of 8 items: one continuation collapses to −22…−24 total logprob while the sibling
+holds within 0.0015–0.075; collapse side uncorrelated with liked-ness; every pinnable
+input identical — lockfile, driver/CUDA, base mirror, adapter repo, dataset
+fingerprint, tokenizer). The December anchor is hereby recorded as a single-session
+(pre-fp32-pin) measurement with imperfect cross-session stability, and **amendment
+v0.5-reanchor** re-anchors all gates same-session. Seed-2 training is **blocked behind
+the R1 viability gate**: the session's first measurement (Phase R1, full 497-item pool,
+the registered configuration in-session) must land within ±0.10 of the historical
+0.3742 — outside that band the run aborts with the environment-sensitivity report and
+nothing trains. No training has occurred; nothing is contaminated.
 
 ## Provenance and disclosure
 
