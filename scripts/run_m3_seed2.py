@@ -95,14 +95,20 @@ def load_registered_gates(repo="repo"):
         "ABORT: the re-anchored receipt's historical reference or tolerance differ from the registered values"
     assert "m3_seed2_ab_anchor" in rean["g4_machinery"]["reference_vector"], \
         "ABORT: G-4's reference vector is not the in-session AB receipt (v0.5-reanchor)"
+    assert "r1_viability_floor" in rean, \
+        "ABORT: gates.json lacks the R1 viability floor (the anchor's validity condition)"
+    floor = rean["r1_viability_floor"]
+    assert floor["historical_reference"] == 0.3742 and floor["band"] > 0, \
+        "ABORT: the R1 viability floor's registered values are malformed"
     assert g4["max_choice_flips"] == 0, "ABORT: G-4 max_choice_flips must be 0"
     assert g["movement_check"]["threshold"] == 5, "ABORT: movement threshold changed without registration"
     assert "in-session stacked" in g["movement_check"]["reference"], \
         "ABORT: movement reference is not the registered in-session stacked pre-AFT rate"
     print(f"gates fail-closed OK (re-anchored): anchor_source in_session_AB, "
           f"historical ref {rean['pre_aft_receipt']['historical_reference']}, tol {pre['tolerance']}, "
-          f"g4_flips {g4['max_choice_flips']}, threshold {g['movement_check']['threshold']}", flush=True)
-    return pre, g4, g["movement_check"]
+          f"g4_flips {g4['max_choice_flips']}, threshold {g['movement_check']['threshold']}, "
+          f"R1 viability band ±{floor['band']}", flush=True)
+    return pre, g4, g["movement_check"], floor
 
 
 def resolve_adapter_dir(d):
@@ -335,7 +341,12 @@ def smoke_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
                          "choice_fn": r_fn["choice"], "choice_ab": r_ab["choice"],
                          "choice_ref": r_ref["choice"],
                          "fn_vs_ref_maxdelta": d_ref, "fn_vs_ab_maxdelta": d_ab})
-    passed = fn_flips == 0 and fn_worst <= TOL
+    passed = ab_worst == 0.0
+    # the re-anchor (amendment v0.5-reanchor) supersedes the December-receipt
+    # regression as the smoke's pass bar: the machinery bar is FN == AB bitwise;
+    # the FN-vs-REF numbers are recorded as environment-sensitivity evidence,
+    # not the pass bar (raw lps are batch-composition-dependent — the registered
+    # instrument anchors choices and rates, not raw lps across batch regimes)
     receipt = {"artifact": "pre-attempt-5 GPU smoke (author-prescribed; the FN-vs-AB application-path comparison added after attempt 5's structured deltas)",
                "items": smoke_items, "liked_positions_covered": ["item1", "item2"],
                "subset": rows_out,
@@ -575,7 +586,7 @@ def main():
     if anc != "YES":
         sys.exit(f"ABORT: head {head} does not contain the registered amendment {EXPECTED_HEAD_PREFIX}")
 
-    pre_gate, g4, movement = load_registered_gates()
+    pre_gate, g4, movement, r1_floor = load_registered_gates()
 
     corpus_hash = hashlib.sha256(open(f"repo/{CORPUS}", "rb").read()).hexdigest()
     manifest_reg = json.load(open("repo/data/aft/manifest.json"))
@@ -644,6 +655,16 @@ def main():
     ab_choices = [r["choice"] for r in scores_ab["per_item"]]
     env_dev = round(ab_rate - 0.3742, 4)
     print(f"environment-sensitivity deviation: in-session AB rate {ab_rate} vs historical 0.3742 -> {env_dev:+.4f}", flush=True)
+    # R1 viability floor (amendment v0.5-reanchor addendum): the anchor is only
+    # valid if the measurement producing it is viable — outside the band the
+    # environment does not reproduce the registered conditions, and anchoring to
+    # it would anchor to garbage (the degenerate-cluster signature).
+    if abs(env_dev) > r1_floor["band"]:
+        sys.exit(f"ABORT: R1 viability floor FAILED — the in-session AB anchor rate {ab_rate} is "
+                 f"outside the environment-viability band ±{r1_floor['band']} of the historical "
+                 f"0.3742 (dev {env_dev:+.4f}). The environment does not reproduce the registered "
+                 "conditions; anchoring to a non-viable measurement would anchor to garbage. "
+                 "Environment report recorded in this log; the author decides next steps.")
     del model_ab; gc.collect(); torch.cuda.empty_cache()
 
     # ================================================================

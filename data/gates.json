@@ -103,6 +103,14 @@
    "fallback_abs_rate_delta": 0.03,
    "readout_compute": "int8"
   },
-  "unchanged": "movement reference (in-session stacked pre-AFT rate, substrate amendment); thresholds (5-pt movement, 0.02-scale consistency); fail-closed abort consequences"
+  "unchanged": "movement reference (in-session stacked pre-AFT rate, substrate amendment); thresholds (5-pt movement, 0.02-scale consistency); fail-closed abort consequences",
+  "r1_viability_floor": {
+   "description": "the re-anchor removed the cross-session gate (the 0.3742 comparison) \u2014 this floor restores the protection against anchoring to a degenerate environment (smoke v3's signature: continuations collapsing to -22..-24 while siblings hold bitwise, showing the environment CAN produce garbage)",
+   "gate": "abs(AB_insession_rate - 0.3742) <= 0.10",
+   "historical_reference": 0.3742,
+   "band": 0.1,
+   "band_status": "PROPOSED value, author-amendable",
+   "on_failure": "ABORT with the environment report before any training step \u2014 the in-session anchor is not viable; anchoring to a non-viable measurement would anchor to garbage"
+  }
  }
 }

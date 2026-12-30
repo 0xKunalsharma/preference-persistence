@@ -72,3 +72,17 @@ times (substrate, representation, environment): **anchors must be same-session.*
 `pre_aft_receipt` (anchor source: in-session AB; historical reference retained)
 and `g4_machinery` (reference vector: the in-session AB per-item receipt).
 Gate scripts read thresholds from the file, fail-closed, never from prose.
+
+## Addendum (2026-12-30): the R1 viability floor
+
+The re-anchor removed the cross-session gate (the 0.3742 comparison) — which
+also removed the protection against anchoring to a degenerate environment.
+Smoke v3's signature (continuations collapsing to −22…−24 while their siblings
+hold bitwise-close) demonstrates the environment CAN produce garbage. Registered
+floor: the in-session AB anchor rate must satisfy **|AB_rate − 0.3742| ≤ 0.10**
+(the environment-viability band; PROPOSED value — the author may amend before
+the kernel fires). Outside the band the session ABORTS with the environment
+report before any training step: anchoring to a non-viable measurement would
+anchor to garbage. The band tolerates moderate environment drift while catching
+the degenerate signature; the AB rate inside the band still gets recorded as the
+environment-sensitivity deviation either way.
