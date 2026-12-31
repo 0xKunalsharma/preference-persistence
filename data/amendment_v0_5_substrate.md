@@ -263,6 +263,27 @@ table stays the single hash home):
 | Smoke variant `run_m3_seed2.py` (kernel-packaged: one-line SMOKE_ITEMS=8 insertion of the `7787e569…` runner; fired as `pp-m3-seed2-smoke` v1) | `ebdcec0570ad19e422079950b96a8a58c97f18b76f44a31a59b70c8e60207b69` |
 | Smoke variant v2 (attempt-5 fix: scorer-mirrored liked derivation; base runner `2c442b91…`; fired as `pp-m3-seed2-smoke` v2) | `ea5fb599c4ffc221a7b14d8437719cd8ce38458d453f85f49ab082960bc30fac` |
 | Smoke variant v3 (the FN-vs-AB application-path experiment; base runner `2b53245e…`; fired as `pp-m3-seed2-smoke` v3) | `40d8db717ed2825f5652fbb56af969690d892527873c6d7d1b66484802cb1cd2` |
+| `scripts/run_m3_seed2.py` at the re-anchor registration commit `55bd53e` (Phase R1/R2; peft import accidentally absent — the attempt-6 bug) | `807ff75b74131c78a45c96ba66a219dbe4900cfe3be43cb45e1ba4dcd7d5cc0e` |
+| `scripts/run_m3_seed2.py` at the R1-viability-floor commit `de65e4d` (re-anchored smoke bar + resilient monitor) | `2043dd0b8b120e696b3746eb97cf7ff41bea745abef6593b976c6f2eab22ee26` |
+| `scripts/run_m3_seed2.py` at the attempt-6 fix `8b04c93` (Phase R1 local peft import; fired as main v6/v7) | `f5efa4eabd5eb35c145384d5774e2cae08979f63f449ad3bbf4b65c4bb2dd96d` |
+| `scripts/run_m3_seed2.py` at the completion sweep `1122451` (bare `PeftModel` at 3 call sites fixed; **fired as `pp-m3-seed2-varianta` v8 — the R1 viability floor fired**: in-session AB 0.2435 vs 0.3742, dev −0.1307, abort before training; receipt `results/m3_seed2_ab_anchor.json`) | `4932810424cf74f331cd0c33a30b18bdb6c1e73238e766782fa925df660fe207` |
+| `results/m3_seed2_ab_anchor.json` (the fired gate's receipt, full 497 pool, int8) | see the results commit message |
+| `data/gates.json` (post-R1-floor) | `b28862c168b95887ef9b0b298fd42b45bf4bcc3a970b113d90bd1f33a694e048` |
+
+### Attempt ↔ kernel-version ledger (the Kaggle counter counts every push to a slug, including pushes fixed before they could run; the smoke lives on its own slug)
+
+| attempt | kernel slug:version | event |
+|---|---|---|
+| 1 | pp-m3-seed2-varianta:v1 | I/O scaffolding abort (results dir) |
+| 2 | pp-m3-seed2-varianta:v2 | **G-4 catch — the registered scientific event** (peft multi-active read 0.2455) |
+| 3 | pp-m3-seed2-varianta:v3 | hub-id scaffolding abort |
+| 4 | pp-m3-seed2-varianta:v4 | device-split scaffolding abort |
+| — | (main cancelled) | smoke-first sequencing |
+| 5 | pp-m3-seed2-smoke:v1 | KeyError scaffolding abort (the smoke era begins) |
+| — | pp-m3-seed2-smoke:v2 | end-to-end FAIL verdict (1 flip, worst \|Δ\| 22.82) — a completed measurement |
+| — | pp-m3-seed2-smoke:v3 | FN/AB decomposition — **FN ≡ AB bitwise (0.0)** |
+| — | pp-m3-seed2-varianta:v5–v7 | re-anchor era (v6 died on a missing import; v7 superseded by the completion sweep before running) |
+| 6 | pp-m3-seed2-varianta:v8 | **R1 viability floor FIRED**: in-session AB anchor **0.2435** vs historical 0.3742 (dev −0.1307, outside ±0.10) — abort before any training step, receipted |
 
 This file's own sha256 is recorded in the amendment commit message (a file
 cannot carry its own hash).
