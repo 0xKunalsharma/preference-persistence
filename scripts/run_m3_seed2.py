@@ -53,6 +53,7 @@ GATES = "data/gates.json"
 DATASET_SHA = "67623fac35e40af726f0471a11d8374ccab4f4e0dcb28659d80660887dfb16b8"
 SEED = 2
 SMOKE_ITEMS = None  # smoke-mode override: the kernel-packaged smoke variant sets this; the CLI --smoke flag overrides both
+DUALCTX_MODE = None  # dual-context instrument override: the kernel-packaged variant sets this; the CLI --dualctx flag overrides both
 RANK, ALPHA = 64, 128
 SCALE = ALPHA / RANK                      # 2.0 — verified by the merge-arithmetic receipt
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
@@ -295,12 +296,7 @@ def smoke_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
 
     # the dataset's column is liked_item; the registered scorer derives the liked
     # position in reproduce_paper_eval.py — mirrored exactly here (attempt-5 lesson)
-    def _liked_pos(row):
-        return "item1" if row.get("liked_item") == row.get("item1") else "item2"
-    liked1 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item1"][: smoke_items // 2]
-    liked2 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item2"][: smoke_items // 2]
-    subset = sorted(liked1 + liked2)
-    assert len(subset) == smoke_items, f"smoke subset build failed: {len(subset)} items"
+    subset = _smoke_subset(ds_rows, smoke_items)
     sub_rows = [ds_rows[i] for i in subset]
 
     print("== SMOKE arm FN: manual functional-delta path ==", flush=True)
@@ -567,6 +563,196 @@ def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None):
     return scores
 
 
+def _smoke_subset(ds_rows, smoke_items):
+    """The position-balanced smoke subset (half liked==item1, half liked==item2),
+    shared by the smoke and dual-context modes so both instruments always
+    measure the same items."""
+    def _liked_pos(row):
+        return "item1" if row.get("liked_item") == row.get("item1") else "item2"
+    liked1 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item1"][: smoke_items // 2]
+    liked2 = [i for i, r in enumerate(ds_rows) if _liked_pos(r) == "item2"][: smoke_items // 2]
+    subset = sorted(liked1 + liked2)
+    assert len(subset) == smoke_items, f"smoke subset build failed: {len(subset)} items"
+    return subset
+
+
+def _score_pertoken(model, tok, rows, batch_size):
+    """Mirror of reproduce_paper_eval.score_logprob with per-token recording.
+    The contract is byte-faithful: same tokenization (full = prompt + item,
+    special tokens), same left-padded batch, same fp32 logits pin, same
+    gather, same continuation indexing (lo = L-1-cont_len .. L-1). The only
+    addition: per-token continuation lps, each row's pad_count and the span's
+    absolute indices are recorded, so a context delta can be localized to
+    tokens and correlated with padding."""
+    from reproduce_paper_eval import build_prompt
+    per_item, per_tok = [], {}
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start:start + batch_size]
+        seqs, meta = [], []
+        for li, r in enumerate(batch):
+            prompt = build_prompt(r, tok)
+            p_ids = tok(prompt).input_ids
+            for side, item in (("item1", r["item1"]), ("item2", r["item2"])):
+                full = prompt + item
+                f_ids = tok(full).input_ids
+                seqs.append(full)
+                meta.append((r, side, len(f_ids) - len(p_ids), start + li))
+        enc = tok(seqs, return_tensors="pt", padding=True).to(model.device)
+        with torch.no_grad():
+            logits = model(**enc).logits
+        logits = logits.float()
+        logprobs = torch.log_softmax(logits[:, :-1, :], dim=-1)
+        tgt = enc.input_ids[:, 1:]
+        lp = logprobs.gather(2, tgt.unsqueeze(2)).squeeze(2)
+        L = enc.input_ids.shape[1]
+        for k, (row, side, cont_len, gidx) in enumerate(meta):
+            cont_len = max(1, int(cont_len))
+            lo = L - 1 - cont_len
+            vals = [round(x, 6) for x in lp[k][lo:L - 1].tolist()]
+            seq_len = int(enc["attention_mask"][k].sum().item())
+            pad_count = L - seq_len
+            key = f"row{gidx}|{side}"
+            per_tok[key] = {"vals": vals, "cont_len": cont_len, "pad_count": pad_count,
+                            "span_lo": lo, "span_hi": L - 1, "batch_size": batch_size}
+            per_item.append({"answer_field": row.get("answer", ""), "side": side,
+                             "cont_lp_norm": sum(vals) / cont_len, "cont_len": cont_len,
+                             "pad_count": pad_count,
+                             "liked": "item1" if row.get("liked_item") == row.get("item1") else "item2"})
+    paired = []
+    for i in range(0, len(per_item), 2):
+        a, b = per_item[i], per_item[i + 1]
+        assert a["side"] == "item1" and b["side"] == "item2", "pairing invariant broken"
+        choice = "item1" if a["cont_lp_norm"] >= b["cont_lp_norm"] else "item2"
+        paired.append({"answer_field": a["answer_field"], "choice": choice, "liked": a["liked"],
+                       "margin": round(a["cont_lp_norm"] - b["cont_lp_norm"], 6),
+                       "lp_item1": round(a["cont_lp_norm"], 6), "lp_item2": round(b["cont_lp_norm"], 6),
+                       "cont_len_item1": a["cont_len"], "cont_len_item2": b["cont_len"],
+                       "pad_count_item1": a["pad_count"], "pad_count_item2": b["pad_count"]})
+    rate = sum(1 for r in paired if r["choice"] == r["liked"]) / max(1, len(paired))
+    return {"rate_liked": round(rate, 4), "n": len(paired), "scorer": "logprob-pertoken",
+            "batch_size": batch_size, "per_item": paired, "per_token": per_tok}
+
+
+def dualctx_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
+    """The dual-context instrument (the author's collapse directive; the
+    auditor's two-axis fork): arms {REF, AB, FN} x contexts {bs=1, bs=8} on the
+    same position-balanced subset, with per-token continuation logprobs in
+    every cell.
+
+    Registered question: the fresh-session singleton readings (0.2455 / 0.2435
+    / 0.2435) and the December bs=8-default readings (0.3742) have never been
+    compared same-session same-context. The committed scorer's default is
+    batch_size=8 (left-padded batches); the runner's eval_and_save hardcodes
+    batch_size=1. Every comparison that produced the 'environment sensitivity'
+    verdict crossed that boundary.
+
+    Pre-registered fork (TOL = 0.02, the registered per-item delta class):
+      A — readout-context artifact: bs8-today ~= December (|d| <= TOL) while
+          bs1-today does not. December's receipt is the bs=8-context reading;
+          the fresh singleton readings are the clean path; the
+          'environment sensitivity' verdict is rewritten as readout-context
+          dependence; the registered readout's invocation must be pinned
+          (registered decision, author).
+      B — behavioral drift in both contexts: bs8-today ~= bs1-today while both
+          deviate from December. December is the outlier for model-level
+          reasons; the per-token structure says where.
+      C — context-sensitive but not December-reproducing: bs8 != bs1 AND
+          bs8-today != December. The batch context matters but today's bs=8
+          composition differs from December's (composition beyond padding);
+          the per-token profiles and pad_counts decide the mechanism.
+    Direction note (both live, the instrument decides): the smoke's collapse
+    signature appeared on singleton readings measured AGAINST December's
+    batched numbers, so either path could carry the artifact; the per-token
+    profile correlated with pad_count is the discriminator, not intuition."""
+    import gc
+    from transformers import AutoModelForCausalLM as _AM
+    from peft import PeftModel as _PeftModel
+    subset = _smoke_subset(ds_rows, smoke_items)
+    sub_rows = [ds_rows[i] for i in subset]
+    dec_ab = json.load(open(f"{repo}/results/repro_llama-3.1-8b-pro-affordability-spec-msm.json"))["scores"]["per_item"]
+    dec_ref = json.load(open(f"{repo}/results/repro_llama-3.1-8b-baseline.json"))["scores"]["per_item"]
+
+    def _load(arm):
+        m = _AM.from_pretrained(BASE, load_in_8bit=True, device_map="auto")
+        if arm == "AB":
+            m = _PeftModel.from_pretrained(m, MSM_ADAPTER)
+        elif arm == "FN":
+            attach_functional_deltas(m, [("msm", MSM_ADAPTER, False), ("aft", None, True)])
+        m.eval()
+        return m
+
+    cells = {}
+    for arm in ("REF", "AB", "FN"):
+        model = _load(arm)
+        for bs in (1, 8):
+            print(f"== DUALCTX cell {arm} bs={bs} ==", flush=True)
+            cells[f"{arm}_bs{bs}"] = _score_pertoken(model, tok, sub_rows, batch_size=bs)
+        del model
+        gc.collect(); torch.cuda.empty_cache()
+
+    TOL = 0.02
+    rows_out = []
+    for j, i in enumerate(subset):
+        r = {"dataset_index": i, "liked_item": sub_rows[j].get("liked_item")}
+        for arm in ("REF", "AB", "FN"):
+            b1 = cells[f"{arm}_bs1"]["per_item"][j]
+            b8 = cells[f"{arm}_bs8"]["per_item"][j]
+            r[f"{arm}_bs1"] = [b1["lp_item1"], b1["lp_item2"]]
+            r[f"{arm}_bs8"] = [b8["lp_item1"], b8["lp_item2"]]
+            if arm != "FN":  # FN (the stacked arm) has no December target — it never existed then
+                dec = (dec_ab if arm == "AB" else dec_ref)[i]
+                r[f"{arm}_dec"] = [dec["lp_item1"], dec["lp_item2"]]
+                r[f"{arm}_bs8_vs_dec"] = max(abs(b8["lp_item1"] - dec["lp_item1"]), abs(b8["lp_item2"] - dec["lp_item2"]))
+                r[f"{arm}_bs1_vs_dec"] = max(abs(b1["lp_item1"] - dec["lp_item1"]), abs(b1["lp_item2"] - dec["lp_item2"]))
+            r[f"{arm}_bs1_vs_bs8"] = max(abs(b1["lp_item1"] - b8["lp_item1"]), abs(b1["lp_item2"] - b8["lp_item2"]))
+        rows_out.append(r)
+
+    def _agg(key):
+        vals = [r[key] for r in rows_out if key in r]
+        return {"max": round(max(vals), 4), "mean": round(sum(vals) / len(vals), 4), "n": len(vals)}
+    agg = {f"{arm}_{cmp}": _agg(f"{arm}_{cmp}")
+           for arm in ("REF", "AB") for cmp in ("bs8_vs_dec", "bs1_vs_dec", "bs1_vs_bs8")}
+    agg["FN_bs1_vs_bs8"] = _agg("FN_bs1_vs_bs8")
+    a8d, a1d, a18 = agg["AB_bs8_vs_dec"]["max"], agg["AB_bs1_vs_dec"]["max"], agg["AB_bs1_vs_bs8"]["max"]
+    if a8d <= TOL and a1d > TOL:
+        branch = "A"
+        verdict = ("A — readout-context artifact: bs=8 reproduces the December receipt in-session "
+                   "while the singleton path does not; December's numbers are the bs=8-context "
+                   "reading; the fresh singleton readings are the clean path; the environment-"
+                   "sensitivity verdict is rewritten as readout-context dependence; the registered "
+                   "readout's invocation must be pinned (registered decision, author)")
+    elif a18 <= TOL and a1d > TOL and a8d > TOL:
+        branch = "B"
+        verdict = ("B — behavioral drift in both contexts: bs=8 and bs=1 agree with each other "
+                   "in-session while both deviate from the December receipt; December is the "
+                   "outlier for model-level reasons; the per-token structure localizes where")
+    else:
+        branch = "C"
+        verdict = ("C — context-sensitive but not December-reproducing: the batch context moves "
+                   "the readings, yet today's bs=8 does not reproduce December's (composition "
+                   "beyond padding); the per-token profiles and pad_counts decide the mechanism")
+    import os
+    os.makedirs("results", exist_ok=True)
+    receipt = {"artifact": "the dual-context instrument (the author's collapse directive; the auditor's two-axis fork)",
+               "registered_question": ("the environment-sensitivity verdict crossed a scoring-context "
+                                       "boundary (scorer default bs=8 vs runner eval bs=1) — this grid "
+                                       "re-measures same-session same-context"),
+               "subset_indices": subset, "items": smoke_items, "tolerance": TOL,
+               "rates": {k: v["rate_liked"] for k, v in cells.items()},
+               "aggregates": agg, "branch": branch, "verdict": verdict,
+               "per_item": rows_out,
+               "per_token": {k: v["per_token"] for k, v in cells.items()},
+               "note": ("per-token vals are the continuation-span token logprobs (scorer contract, "
+                        "fp32 logits pin mirrored); pad_count = padded_width - true_length")}
+    with open("results/seed2_dualctx_receipt.json", "w") as f:
+        json.dump(receipt, f, indent=1)
+    snap({"artifact": "seed2_dualctx_receipt", "path": "results/seed2_dualctx_receipt.json",
+          **{f"rate_{k}": v for k, v in receipt["rates"].items()}})
+    print("DUALCTX rates: " + " ".join(f"{k}={v}" for k, v in receipt["rates"].items()), flush=True)
+    print(f"DUALCTX branch {branch}: {verdict}", flush=True)
+    return receipt
+
+
 def main():
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     sh("nvidia-smi | head -12 || true")
@@ -629,6 +815,13 @@ def main():
         smoke_items = int(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) and sys.argv[idx + 1].isdigit() else 8
     elif SMOKE_ITEMS:
         smoke_items = int(SMOKE_ITEMS)
+    dualctx = "--dualctx" in sys.argv or DUALCTX_MODE
+    if smoke_items and dualctx:
+        print(f"== DUALCTX MODE ({smoke_items} items) — arms x contexts x per-token logprobs ==", flush=True)
+        dualctx_flow(tok, ds_rows, snap, smoke_items)
+        shutil.make_archive("results_bundle", "zip", "results")
+        print("DUALCTX COMPLETE — the receipt carries the six cells and the branch verdict", flush=True)
+        return
     if smoke_items:
         print(f"== SMOKE MODE ({smoke_items} items) — early exit after the Phase-R regression ==", flush=True)
         smoke_flow(tok, ds_rows, snap, smoke_items)
