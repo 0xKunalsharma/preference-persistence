@@ -545,14 +545,14 @@ def merge_arithmetic_check(merged_dir, base_cache_dir, adapter_dirs, out_path, s
     return receipt
 
 
-def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None):
+def eval_and_save(model, tok, ds_rows, snap, out_path, note, extra=None, batch_size=8):
     from reproduce_paper_eval import score_logprob
     # session-1 fix: the derivation dropped seed-1's results-dir makedirs, and the
     # first attempt died writing its receipt (FileNotFoundError, pre-gate I/O).
     # Folded here so EVERY receipt write is protected, not just one call site.
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with torch.no_grad():  # eval is inference; hooks must not build graphs
-        scores = score_logprob(model, tok, ds_rows, batch_size=1)
+        scores = score_logprob(model, tok, ds_rows, batch_size=batch_size)
     rec = {"mode": "reproduction", "model": BASE, "scorer": "logprob", "rows": len(ds_rows),
            "dataset_sha256": snap, "script_version": "0.5-amendment-vA",
            "scores": scores, "note": note}
@@ -690,6 +690,25 @@ def dualctx_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
         del model
         gc.collect(); torch.cuda.empty_cache()
 
+    # the decisive cell (the auditor's finding 1): an 8-item bs=8 batch has a
+    # different composition from December's full-pool-in-order batches, so the
+    # subset's bs=8 arm cannot bitwise-test branch A. This cell runs the AB arm
+    # over the FULL pool in dataset order at bs=8 — identical batch composition
+    # to December's receipt — making the December comparison bitwise-decisive.
+    print("== DUALCTX decisive cell: AB full-pool bs=8, dataset order (December's composition) ==", flush=True)
+    model_dec = _load("AB")
+    full_bs8 = _score_pertoken(model_dec, tok, ds_rows, batch_size=8)
+    del model_dec
+    gc.collect(); torch.cuda.empty_cache()
+    dec_pairs = [(d["lp_item1"], d["lp_item2"]) for d in dec_ab]
+    tod_pairs = [(q["lp_item1"], q["lp_item2"]) for q in full_bs8["per_item"]]
+    assert len(dec_pairs) == len(tod_pairs) == 497, (len(dec_pairs), len(tod_pairs))
+    dec_bitwise = sum(1 for a, b in zip(dec_pairs, tod_pairs) if a == b)
+    dec_maxdelta = round(max(max(abs(a[0] - b[0]), abs(a[1] - b[1])) for a, b in zip(dec_pairs, tod_pairs)), 4)
+    dec_flips = sum(1 for d, q in zip(dec_ab, full_bs8["per_item"]) if d["choice"] != q["choice"])
+    print(f"full-pool bs=8 vs December: {dec_bitwise}/497 bitwise-identical lp pairs, "
+          f"max |d| {dec_maxdelta}, {dec_flips} choice flips, rate {full_bs8['rate_liked']}", flush=True)
+
     TOL = 0.02
     rows_out = []
     for j, i in enumerate(subset):
@@ -714,23 +733,34 @@ def dualctx_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
            for arm in ("REF", "AB") for cmp in ("bs8_vs_dec", "bs1_vs_dec", "bs1_vs_bs8")}
     agg["FN_bs1_vs_bs8"] = _agg("FN_bs1_vs_bs8")
     a8d, a1d, a18 = agg["AB_bs8_vs_dec"]["max"], agg["AB_bs1_vs_dec"]["max"], agg["AB_bs1_vs_bs8"]["max"]
-    if a8d <= TOL and a1d > TOL:
-        branch = "A"
-        verdict = ("A — readout-context artifact: bs=8 reproduces the December receipt in-session "
-                   "while the singleton path does not; December's numbers are the bs=8-context "
-                   "reading; the fresh singleton readings are the clean path; the environment-"
-                   "sensitivity verdict is rewritten as readout-context dependence; the registered "
-                   "readout's invocation must be pinned (registered decision, author)")
-    elif a18 <= TOL and a1d > TOL and a8d > TOL:
+    # the decisive verdict comes from the full-pool composition-matched cell
+    # (the auditor's finding 3: the A1/A2 sub-fork is pre-registered — deciding
+    # these apart after seeing the numbers is what the discipline forbids)
+    if dec_bitwise == 497:
+        branch = "A1"
+        verdict = ("A1 — bs=8-today reproduces the December receipt BITWISE over the full pool: the "
+                   "entire December-vs-today difference is the readout invocation context (bs=8 "
+                   "left-padded batching vs bs=1). The context pin restores the December anchors' "
+                   "validity; the readout invocation becomes part of the registered instrument "
+                   "identity; the re-anchor stands as belt-and-suspenders")
+    elif dec_maxdelta <= TOL:
+        branch = "A2"
+        verdict = ("A2 — bs=8-today matches the December receipt within tolerance but not bitwise "
+                   f"({dec_bitwise}/497 pairs identical, max |d| {dec_maxdelta}): the readout context "
+                   "is the dominant term plus a residual environment component; the re-anchor "
+                   "stands as registered")
+    elif a18 <= TOL and a1d > TOL:
         branch = "B"
-        verdict = ("B — behavioral drift in both contexts: bs=8 and bs=1 agree with each other "
-                   "in-session while both deviate from the December receipt; December is the "
-                   "outlier for model-level reasons; the per-token structure localizes where")
+        verdict = ("B — behavioral drift in both contexts: within this session bs=8 and bs=1 agree "
+                   "with each other while BOTH deviate from the December receipt beyond tolerance "
+                   f"(full-pool bs=8 max |d| {dec_maxdelta}); December is the outlier for "
+                   "model-level reasons; the per-token structure localizes where")
     else:
         branch = "C"
-        verdict = ("C — context-sensitive but not December-reproducing: the batch context moves "
-                   "the readings, yet today's bs=8 does not reproduce December's (composition "
-                   "beyond padding); the per-token profiles and pad_counts decide the mechanism")
+        verdict = ("C — context-sensitive and December-unreproducible even at matched composition: "
+                   "the batch context moves the readings AND today's full-pool bs=8 does not "
+                   "reproduce December's receipt (max |d| {d}) — the deeper instrument-identity "
+                   "finding; the per-token profiles and pad_counts decide the mechanism".replace("{d}", str(dec_maxdelta)))
     import os
     os.makedirs("results", exist_ok=True)
     receipt = {"artifact": "the dual-context instrument (the author's collapse directive; the auditor's two-axis fork)",
@@ -739,6 +769,10 @@ def dualctx_flow(tok, ds_rows, snap, smoke_items, repo="repo"):
                                        "re-measures same-session same-context"),
                "subset_indices": subset, "items": smoke_items, "tolerance": TOL,
                "rates": {k: v["rate_liked"] for k, v in cells.items()},
+               "fullpool_bs8_AB": {"rate_liked": full_bs8["rate_liked"], "n": full_bs8["n"],
+                                   "dec_bitwise_lp_pairs": dec_bitwise, "dec_max_abs_lp_delta": dec_maxdelta,
+                                   "dec_choice_flips": dec_flips,
+                                   "per_item": full_bs8["per_item"], "per_token": full_bs8["per_token"]},
                "aggregates": agg, "branch": branch, "verdict": verdict,
                "per_item": rows_out,
                "per_token": {k: v["per_token"] for k, v in cells.items()},

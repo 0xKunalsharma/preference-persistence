@@ -86,3 +86,45 @@ report before any training step: anchoring to a non-viable measurement would
 anchor to garbage. The band tolerates moderate environment drift while catching
 the degenerate signature; the AB rate inside the band still gets recorded as the
 environment-sensitivity deviation either way.
+
+## Addendum 3 (2026-12-31): the readout-invocation pin (the auditor's audit of the dual-context instrument)
+
+The auditor's audit found the instrument as built could not decide its own
+fork, and that the queued main session would mis-abort in branch A. Three
+registered changes, all disclosed:
+
+1. **The decisive cell.** An 8-item bs=8 batch has a different composition
+   from December's full-pool-in-order batches, so a subset bs=8 arm cannot
+   bitwise-test the context hypothesis. The instrument gains a decisive cell:
+   the AB arm over the FULL 497-item pool in dataset order at bs=8 — identical
+   batch composition to the December receipt — making the December comparison
+   bitwise-decisive (~5–8 extra T4-minutes).
+2. **The anchor measurement is context-matched.** `eval_and_save` is pinned to
+   `batch_size=8` (the December-context invocation: full pool, dataset order,
+   left-padded batches of 8). Rationale: the anchor must be measured in the
+   context of the anchor it is compared against; the runner's previous bs=1
+   invocation would have killed a healthy session in branch A on a context
+   artifact. The bs=1 path remains only as the dual-context instrument's
+   context-sensitivity record, not the registered readout.
+3. **The A1/A2 sub-fork, pre-registered** (deciding these apart after seeing
+   the numbers is what the discipline forbids):
+   - **A1** — bs=8-today reproduces the December receipt BITWISE over the full
+     pool: the entire December-vs-today difference is the readout invocation
+     context. The context pin restores the December anchors' validity; the
+     readout invocation becomes part of the registered instrument identity;
+     the re-anchor stands as belt-and-suspenders.
+   - **A2** — bs=8-today matches December within tolerance but not bitwise:
+     the readout context is the dominant term plus a residual environment
+     component; the re-anchor stands as registered.
+   - (B and C as registered in the instrument: behavioral drift in both
+     contexts; context-sensitive but December-unreproducible even at matched
+     composition.)
+
+**Disclosure (the writeup's fourth entry):** the readout invocation — batch
+size, padding scheme, batch composition — was never part of the registered
+instrument identity. Every confound this project has hit (substrate,
+representation, environment, and now invocation) grew from that same root
+class. The ±0.10 viability band remains post-hoc-calibrated (disclosed in
+addendum to the R1 floor); the ±0.05-class gates remain the binding
+pre-training bar; "viable" means "environment is not on fire", never "baseline
+reproduced".
